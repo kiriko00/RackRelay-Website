@@ -1,0 +1,123 @@
+// Isolated server-service tests. No .env reads, Next server, Supabase connection,
+// provider traffic, or third-party test runner. TypeScript is already installed.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname,resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+const require=createRequire(import.meta.url),ts=require("typescript");
+const root=fileURLToPath(new URL("../",import.meta.url));
+process.env={}; // This test process only ever uses explicit, synthetic fixtures.
+let networkCalls=0;
+globalThis.fetch=async()=>{networkCalls++;throw new Error("Live network is disabled in security tests");};
+function fixture(stubs={}) {
+  const cache=new Map();
+  function load(file) {
+    const key=file.replaceAll("\\","/").replace(root,"").replace(/\.ts$/,"");
+    if(Object.hasOwn(stubs,key))return stubs[key];
+    if(cache.has(file))return cache.get(file).exports;
+    const loadedModule={exports:{}};cache.set(file,loadedModule);
+    const compiled=ts.transpileModule(readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
+    const localRequire=specifier=>{
+      if(specifier==="server-only")return {};
+      if(specifier.startsWith("@/"))return load(resolve(root,`${specifier.slice(2)}.ts`));
+      if(specifier.startsWith("."))return load(resolve(dirname(file),`${specifier}.ts`));
+      // Missing mocks cannot accidentally open a Supabase/Next connection.
+      if(!specifier.startsWith("node:"))throw new Error(`Unmocked dependency: ${specifier}`);
+      return require(specifier);
+    };
+    new Function("require","module","exports",compiled)(localRequire,loadedModule,loadedModule.exports);
+    return loadedModule.exports;
+  }
+  return path=>load(resolve(root,`${path}.ts`));
+}
+// Promise-like Supabase query double, retaining every filter for assertions.
+function query(result,onFinish=()=>{}) {
+  const calls=[];
+  const value=new Proxy({}, {get(_target,name){
+    if(name==="then")return (ok,bad)=>{onFinish(calls);return Promise.resolve(result).then(ok,bad);};
+    return (...args)=>{calls.push([name,...args]);return value;};
+  }});
+  return value;
+}
+function configured() {
+  Object.assign(process.env,{
+    SUPABASE_SECRET_KEY:"TEST_ONLY_SERVER_KEY",NEXT_PUBLIC_SUPABASE_URL:"https://supabase.example.test",
+    MARKETPLACE_APP_ORIGIN:"https://crosslisting.example.test",MARKETPLACE_TOKEN_ENCRYPTION_KEY:"12".repeat(32),
+    EBAY_CLIENT_ID:"TEST_ONLY",EBAY_CLIENT_SECRET:"TEST_ONLY",EBAY_RUNAME:"TEST_ONLY",
+    ETSY_KEYSTRING:"TEST_ONLY",ETSY_SHARED_SECRET:"TEST_ONLY",ETSY_REDIRECT_URI:"https://crosslisting.example.test/api/marketplaces/etsy/callback",
+    DEPOP_CLIENT_ID:"TEST_ONLY",DEPOP_CLIENT_SECRET:"TEST_ONLY",DEPOP_REDIRECT_URI:"https://crosslisting.example.test/api/marketplaces/depop/callback",
+    VINTED_ACCESS_KEY:"TEST_ONLY",VINTED_SIGNING_KEY:"TEST_ONLY",VINTED_OWNER_USER_ID:"owner",
+    META_ACCESS_TOKEN:"TEST_ONLY",META_CATALOG_ID:"TEST_ONLY",META_SELLER_ID:"TEST_ONLY",META_SELLER_NAME:"TEST_ONLY",META_GRAPH_VERSION:"v20.0",META_OWNER_USER_ID:"owner",META_PARTNER_APPROVED:"yes",
+  });
+}
+let checks=0;
+async function check(name,run) {await run();checks++;console.log(`PASS ${name}`);}
+
+await check("all missing provider/shared credentials stop server services before database or HTTP access",async()=>{
+  configured();
+  const load=fixture({"lib/auth/server":{getIdentity:async()=>({id:"owner"})},"lib/connectors/server/database":{marketplaceDatabase:()=>{throw new Error("Unexpected database access");}}});
+  const auth=load("lib/connectors/server/authorization"),actor=await auth.authorizeMarketplaceUser();
+  const connections=load("lib/connectors/server/connections"),oauth=load("lib/connectors/server/oauth");
+  const required={ebay:["EBAY_CLIENT_ID","EBAY_CLIENT_SECRET","EBAY_RUNAME"],etsy:["ETSY_KEYSTRING","ETSY_SHARED_SECRET","ETSY_REDIRECT_URI"],depop:["DEPOP_CLIENT_ID","DEPOP_CLIENT_SECRET","DEPOP_REDIRECT_URI"],vinted:["VINTED_ACCESS_KEY","VINTED_SIGNING_KEY","VINTED_OWNER_USER_ID"],facebook_marketplace:["META_ACCESS_TOKEN","META_CATALOG_ID","META_SELLER_ID","META_SELLER_NAME","META_GRAPH_VERSION","META_OWNER_USER_ID","META_PARTNER_APPROVED"]};
+  for(const [provider,names]of Object.entries(required))for(const name of ["SUPABASE_SECRET_KEY","MARKETPLACE_APP_ORIGIN","MARKETPLACE_TOKEN_ENCRYPTION_KEY",...names]) {
+    configured();delete process.env[name];
+    await assert.rejects(connections.loadConnection(actor,provider),error=>error.code==="configuration");
+    await assert.rejects(oauth.beginOAuth(provider,actor),error=>error.code==="configuration");
+    await assert.rejects(auth.authorizeMarketplaceWebhook({provider,connectionId:"connection",raw:"{}",headers:new Headers()}),error=>error.code==="configuration");
+  }
+  assert.equal(networkCalls,0);
+});
+await check("existing Vinted/Meta connections cannot bypass a changed configured owner",async()=>{
+  configured();
+  const load=fixture({"lib/auth/server":{getIdentity:async()=>({id:"other"})},"lib/connectors/server/database":{marketplaceDatabase:()=>{throw new Error("Credential access must not occur");}}});
+  const actor=await load("lib/connectors/server/authorization").authorizeMarketplaceUser();
+  for(const provider of ["vinted","facebook_marketplace"])await assert.rejects(load("lib/connectors/server/connections").loadConnection(actor,provider),error=>error.code==="provider_owner");
+  assert.equal(networkCalls,0);
+});
+await check("privileged listing access requires verified session and an independently scoped owner query",async()=>{
+  configured();let identity={id:"owner"},queries=0;
+  const load=fixture({"lib/auth/server":{getIdentity:async()=>identity},"lib/connectors/server/database":{marketplaceDatabase:()=>({from:()=>query({data:null,error:{message:"not found"}},calls=>{queries++;assert(calls.some(c=>c[0]==="eq"&&c[1]==="inventory_items.user_id"&&c[2]==="owner"));})})}});
+  const actor=await load("lib/connectors/server/authorization").authorizeMarketplaceUser(),operations=load("lib/connectors/server/operations");
+  await assert.rejects(operations.ownedProduct("other","listing"),error=>error.code==="authentication_required");assert.equal(queries,0);
+  await assert.rejects(operations.ownedProduct(actor,"someone-elses-listing"),error=>error.code==="ownership");assert.equal(queries,1);
+  identity=null;
+  await assert.rejects(operations.ownedProduct(actor,"listing"),error=>error.code==="authentication_required");assert.equal(queries,1);
+});
+await check("bad signatures and signed wrong-tenant events cannot refresh tokens or mutate data",async()=>{
+  configured();const raw=JSON.stringify({event_type:"order.paid",shop_id:999}),timestamp=String(Math.floor(Date.now()/1000));
+  const {createHmac}=require("node:crypto");
+  process.env.ETSY_WEBHOOK_SECRET=`whsec_${Buffer.from("TEST_ONLY_HOOK").toString("base64")}`;
+  const headers=new Headers({"webhook-id":"event","webhook-timestamp":timestamp,"webhook-signature":"v1,invalid"});
+  let reads=0;
+  const load=fixture({"lib/auth/server":{getIdentity:async()=>null},"lib/connectors/server/database":{marketplaceDatabase:()=>({from:table=>{assert.equal(table,"marketplace_connections");return query({data:{id:"connection",user_id:"owner",metadata:{shopId:"123"},encrypted_webhook_secret:null},error:null},calls=>{reads++;assert(calls.every(c=>!["insert","update","delete","upsert"].includes(c[0])));});}})}});
+  const {handleWebhook}=load("lib/connectors/server/webhooks");
+  await assert.rejects(handleWebhook("etsy","connection",raw,headers),error=>error.code==="invalid_signature");
+  const signature=createHmac("sha256","TEST_ONLY_HOOK").update(`event.${timestamp}.${raw}`).digest("base64");headers.set("webhook-signature",`v1,${signature}`);
+  await assert.rejects(handleWebhook("etsy","connection",raw,headers),error=>error.code==="webhook_account");
+  assert.equal(reads,2);assert.equal(networkCalls,0);
+});
+await check("privileged photo signing rejects owner-prefix traversal before Storage access",async()=>{
+  const actor={ownerId:"owner"};let storageCalls=0;
+  const load=fixture({
+    "lib/connectors/server/authorization":{requireMarketplaceActor:async()=>"owner"},
+    "lib/connectors/server/database":{marketplaceDatabase:()=>({from:table=>table==="item_photos"?query({data:[{storage_path:"owner/item/../../other/private.jpg"}],error:null}):query({data:{id:"listing",inventory_items:{id:"item"}},error:null}),storage:{from:()=>{storageCalls++;throw new Error("Forbidden Storage access");}}})},
+  });
+  await assert.rejects(load("lib/connectors/server/operations").ownedProduct(actor,"listing",true),error=>error.code==="photo_owner");
+  assert.equal(storageCalls,0);assert.equal(networkCalls,0);
+});
+await check("publish reloads a checkpoint committed before its operation fence",async()=>{
+  let claimed=false,published=false,loaded=0;
+  const item={id:"item",user_id:"owner",status:"draft",quantity:1},base={id:"listing",item_id:"item",marketplace:"etsy",status:"error",connection_id:"connection",provider_references:{}};
+  const actor={ownerId:"owner"},load=fixture({
+    "lib/connectors/server/authorization":{requireMarketplaceActor:async given=>{assert.equal(given,actor);return "owner";}},
+    "lib/connectors/server/connections":{loadConnection:async()=>({id:"connection"}),adapter:()=>({validate:()=>({state:"Ready"}),publish:async product=>{published=true;assert(claimed);assert.equal(product.listing.external_listing_id,"existing-draft");assert.equal(product.listing.provider_references.listingId,"existing-draft");return {state:"live",externalId:"existing-draft",refs:{listingId:"existing-draft"}};}})},
+    "lib/connectors/server/database":{marketplaceDatabase:()=>({from:table=>{
+      if(table==="item_photos")return query({data:[],error:null});
+      assert.equal(table,"marketplace_listings");loaded++;
+      return query({data:{...base,...(claimed?{external_listing_id:"existing-draft",provider_references:{listingId:"existing-draft"}}:{}),inventory_items:item},error:null});
+    },rpc:async name=>{if(name==="claim_marketplace_operation"){claimed=true;return {error:null};}assert.equal(name,"finish_marketplace_operation");return {data:{needs_delist:false},error:null};}})},
+  });
+  await load("lib/connectors/server/operations").operateListing(actor,"listing","publish");assert(published);assert.equal(loaded,2);assert.equal(networkCalls,0);
+});
+console.log(`${checks} server security scenarios passed; zero live network requests.`);

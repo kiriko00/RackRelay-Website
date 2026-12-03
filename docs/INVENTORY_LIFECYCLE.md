@@ -1,5 +1,11 @@
 # Inventory lifecycle and connector foundation
 
+This records the earlier lifecycle milestone. Revision/deletion/photo rules still
+apply. The later authorized integration implementation is documented in
+`MARKETPLACE_INTEGRATIONS.md`, which supersedes statements below that no OAuth,
+adapters, external requests or automatic delisting are implemented. Deployment
+configuration, owner-applied migrations and real provider acceptance remain needed.
+
 ## Scope and rollout
 
 Authentication and initial inventory persistence are reported working by the

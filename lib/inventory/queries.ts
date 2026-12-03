@@ -61,7 +61,7 @@ export async function getDashboardCounts() {
   const attention = await supabase.from("marketplace_listings")
     .select("id, inventory_items!inner(user_id)", { count: "exact", head: true })
     .eq("inventory_items.user_id", identity.id)
-    .or("status.eq.error,missing_fields.neq.{},delisting_status.in.(required,pending,error)");
+    .or("status.eq.error,sync_error.not.is.null,missing_fields.neq.{},delisting_status.in.(required,pending,error)");
   if (counts.some(result => result.error) || attention.error) throw new Error("Dashboard metrics could not be loaded.");
   return { active: counts[0].count ?? 0, draft: counts[1].count ?? 0, sold: counts[2].count ?? 0, attention: attention.count ?? 0 };
 }

@@ -2,6 +2,7 @@ import { emptyForm, marketplaces } from "./config";
 import { categories, type ListingFormState, type MasterItem } from "./types";
 import { marketplaceIssues, validMoney, validateDetails, validatePricing } from "./validation";
 import type { Json, Marketplace } from "../supabase/database.types";
+import { providerFields } from "../connectors/fields";
 
 export const PHOTO_BUCKET = "item-photos";
 export const MAX_PHOTOS = 12;
@@ -53,6 +54,13 @@ export function parseSubmission(input: unknown, prepare: boolean, photoCount: nu
       if (value === undefined || value === "") continue;
       if (typeof value !== "string" || !requirement.options.includes(value)) throw new Error(`Choose a valid ${config.name} ${requirement.label.toLowerCase()}.`);
       draft.specifics[requirement.key] = value;
+    }
+    const provider=config.id==="facebook"?"facebook_marketplace":config.id;
+    if(provider!=="poshmark"&&provider!=="grailed")for(const field of providerFields[provider]) {
+      const value=raw.specifics[field.key];
+      if(value===undefined||value==="")continue;
+      if(typeof value!=="string"||value.length>8000||value.includes("\u0000")||(field.options&&!field.options.includes(value)))throw new Error(`Check ${config.name} ${field.label}.`);
+      draft.specifics[field.key]=value.trim();
     }
   }
   if (prepare) {

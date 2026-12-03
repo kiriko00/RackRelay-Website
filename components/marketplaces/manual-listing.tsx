@@ -1,0 +1,10 @@
+"use client";
+import { useState } from "react";
+import { MarketplaceAction } from "./marketplace-action";
+import { secondaryButton } from "@/components/listing/form-fields";
+
+export function ManualListing({listingId,provider,title,description,price}:{listingId:string;provider:"poshmark"|"grailed";title:string;description:string;price:number|null}) {
+  const [message,setMessage]=useState(""),[url,setUrl]=useState(""),[confirmed,setConfirmed]=useState(false);
+  async function copy(value:string){try{await navigator.clipboard.writeText(value);setMessage("Copied");}catch{setMessage("Clipboard unavailable. Select and copy the text above.");}}
+  return <div className="space-y-3 border-t border-border pt-3"><p className="text-xs text-muted-foreground">Manual destination: no API requests or automatic synchronization. Use the item’s ordered photos above.</p><div className="flex flex-wrap gap-3"><button type="button" className={secondaryButton} onClick={()=>copy(title)}>Copy title</button><button type="button" className={secondaryButton} onClick={()=>copy(description)}>Copy description</button><button type="button" className={secondaryButton} onClick={()=>copy(`${price?.toFixed(2)||"Not set"} USD`)}>Copy price/details</button><a href={provider==="poshmark"?"https://poshmark.com/":"https://www.grailed.com/"} target="_blank" rel="noreferrer" className={secondaryButton}>Open marketplace ↗</a></div>{message?<p role="status" className="text-xs">{message}</p>:null}<label className="block text-xs">External listing URL<input type="url" value={url} onChange={e=>setUrl(e.target.value)} className="ml-2 rounded-md border border-border px-2 py-1" /></label><label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I personally confirmed this listing is externally live.</label>{confirmed&&url?<MarketplaceAction label="Record externally listed" payload={{action:"manualListed",listingId,url,confirmed:true}}/>:null}</div>;
+}

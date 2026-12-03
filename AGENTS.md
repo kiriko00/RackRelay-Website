@@ -45,8 +45,12 @@ rules above intact.
 - Preserve verified server-side identity checks, owner-scoped queries, and RLS.
   Never use a service-role client to work around ownership failures. Do not apply
   remote migrations or perform destructive remote operations without a request.
-- Marketplace integrations/publishing remain unimplemented. Internal Ready
-  listings must never be described as externally Live or published.
+- Official connector code is implemented and access-gated. Read
+  `docs/MARKETPLACE_INTEGRATIONS.md` before changing integrations. Credentials,
+  approval, migration and live acceptance testing remain required. Preserve
+  server-only token encryption/column grants, OAuth state/PKCE, operation fences
+  and event deduplication. Internal Ready/asynchronous acceptance must never be
+  described as confirmed Live or Delisted.
 - Clearly distinguish mock/demo behavior from real, persisted, or integrated
   functionality in both the UI and implementation notes. Never imply that a
   simulated publish, sale, sync, or delist operation reached a marketplace.

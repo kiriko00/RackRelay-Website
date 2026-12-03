@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 // Compile pure TypeScript tests without a runner dependency or Supabase access.
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = mkdtempSync(join(tmpdir(), "crosslisting-tests-"));
-const tests = ["auth/redirect", "listing/submission", "listing/persist", "listing/multipart", "listing/photo-order", "listing/validation", "inventory/lifecycle", "connectors/delisting"];
+const tests = ["auth/redirect", "listing/submission", "listing/persist", "listing/multipart", "listing/photo-order", "listing/validation", "inventory/lifecycle", "connectors/delisting", "connectors/integrations", "connectors/authorization"];
 try {
   const compile = spawnSync(process.execPath, [
     resolve(root, "node_modules/typescript/bin/tsc"),
@@ -19,6 +19,10 @@ try {
   else {
     const run = spawnSync(process.execPath, ["--test", ...tests.map(test => join(output, `${test}.test.js`))], { cwd: root, stdio: "inherit" });
     process.exitCode = run.status ?? 1;
+    if(process.exitCode===0) {
+      const security=spawnSync(process.execPath,["scripts/test-marketplace-security.mjs"],{cwd:root,stdio:"inherit"});
+      process.exitCode=security.status??1;
+    }
   }
 } finally {
   // This exact directory was created above for this test run; no project files.

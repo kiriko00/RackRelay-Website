@@ -27,7 +27,7 @@ export function ItemActions({id,title,revision,status,sold,deleting,quantity,cle
       const source=String(form.get("source"));
       Object.assign(payload,{saleId:saleId.current,marketplace_listing_id:source.startsWith("listing:")?source.slice(8):null,
         sale_channel:source==="other"?String(form.get("custom_channel")):source,
-        sale_price:String(form.get("sale_price")),marketplace_fees:String(form.get("marketplace_fees")),shipping_cost:String(form.get("shipping_cost")),sold_date:String(form.get("sold_date"))});
+        sale_price:String(form.get("sale_price")),currency:String(form.get("currency")),marketplace_fees:String(form.get("marketplace_fees")),shipping_cost:String(form.get("shipping_cost")),sold_date:String(form.get("sold_date"))});
     }
     if(action==="delete") payload.confirmation=String(form?.get("confirmation"));
     try {
@@ -52,9 +52,10 @@ export function ItemActions({id,title,revision,status,sold,deleting,quantity,cle
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <label className="text-xs font-medium">Sale channel<select name="source" required className={inputStyle}><option value="local">Local / in person</option><option value="manual">Manual sale</option><option value="off_platform">Off-platform sale</option>{listings.map(listing=><option key={listing.id} value={`listing:${listing.id}`}>{marketplaceIdentity[marketplaceKey(listing.marketplace)].name}</option>)}<option value="other">Other (specify below)</option></select></label>
             <label className="text-xs font-medium">Other channel (if selected)<input name="custom_channel" maxLength={120} className={inputStyle} /></label>
-            <label className="text-xs font-medium">Sale price (USD)<input required name="sale_price" type="number" min="0" step="0.01" className={inputStyle} /></label>
-            <label className="text-xs font-medium">Marketplace fees (optional, USD)<input name="marketplace_fees" type="number" min="0" step="0.01" className={inputStyle} /></label>
-            <label className="text-xs font-medium">Shipping cost (optional, USD)<input name="shipping_cost" type="number" min="0" step="0.01" className={inputStyle} /></label>
+            <label className="text-xs font-medium">Currency (no conversion)<select name="currency" className={inputStyle}><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+            <label className="text-xs font-medium">Sale price<input required name="sale_price" type="number" min="0" step="0.01" className={inputStyle} /></label>
+            <label className="text-xs font-medium">Marketplace fees (optional)<input name="marketplace_fees" type="number" min="0" step="0.01" className={inputStyle} /></label>
+            <label className="text-xs font-medium">Shipping cost (optional)<input name="shipping_cost" type="number" min="0" step="0.01" className={inputStyle} /></label>
             <label className="text-xs font-medium">Sold date (UTC)<input required name="sold_date" type="date" className={inputStyle} /></label>
           </div>
         </> : mode==="archive" ? <><h3 className="text-sm font-semibold">Archive this item?</h3><p className="text-sm text-muted-foreground">Keep the item, sale history, and photos, but remove it from normal inventory views. This does not remove any external listings. Archive is preferred over deletion.</p></> : <><h3 className="text-sm font-semibold text-red-700">Permanently delete {title}?</h3><p className="text-sm leading-6 text-muted-foreground">This permanently removes this item, its photos, marketplace records, and sale history. It cannot be undone and does not externally delist. Archive instead to retain history. External listings must be resolved first.</p><label className="block max-w-xs text-xs font-medium">Type DELETE to confirm<input required name="confirmation" pattern="DELETE" autoComplete="off" className={inputStyle} /></label></>}

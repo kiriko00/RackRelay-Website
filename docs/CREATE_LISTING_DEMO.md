@@ -1,5 +1,11 @@
 # Create Listing workflow
 
+Current extension: Marketplace Review includes official connector field/access
+checks and listing-local configuration. Save still persists inventory only; use
+explicit Publish/Push update controls on item details for authorized calls. The
+historical internal Draft/Ready baseline below is not provider confirmation.
+See `MARKETPLACE_INTEGRATIONS.md` for current behavior and access limitations.
+
 The original six-step demo now saves real inventory for the signed-in user.
 This filename is retained for existing documentation links. See
 `BACKEND_SETUP.md` before enabling the backend deployment.

@@ -1,5 +1,15 @@
 # Crosslisting Architecture
 
+## Current official integration extension
+
+The user explicitly advanced to official connector implementation. Read
+`MARKETPLACE_INTEGRATIONS.md`, which supersedes the historical deferred-adapter
+boundary below. It documents encrypted server-only connection storage and browser
+column grants, OAuth/PKCE/refresh, provider-specific adapters/transformers,
+publishing/update actions, manual destinations, operation fences and atomic
+sale/delisting processing. Existing inventory RLS/revision/deletion/photo cleanup
+is retained. No remote migration, real connection or live acceptance was performed.
+
 ## Purpose and status
 
 This document describes the domain boundaries and intended architecture.

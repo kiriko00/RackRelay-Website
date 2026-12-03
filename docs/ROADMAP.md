@@ -1,5 +1,15 @@
 # Crosslisting Roadmap
 
+## Current Stage 4/5 source milestone
+
+The user explicitly authorized the official integration layer in one milestone.
+Adapters, secure connections, publishing/update controls, manual destinations,
+order polling/webhooks and sale/delist processing now exist in source. Read
+`MARKETPLACE_INTEGRATIONS.md` for access gates, migration and acceptance work.
+Source/local checks do not satisfy provider approval/live deployment exit criteria.
+No remote migration, scheduled executor, payments or broad redesign was performed.
+Earlier deferred-adapter statements below record previous implementation stages.
+
 ## Roadmap principles
 
 - Stages describe sequence and scope, not committed calendar dates.

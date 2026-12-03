@@ -1,5 +1,16 @@
 # Crosslisting Product Specification
 
+## Current authorized integration milestone
+
+Official connector code and access-gated publishing/sync now extend the earlier
+backend/lifecycle boundary. `MARKETPLACE_INTEGRATIONS.md` defines current rollout
+scope/limitations. eBay is Sandbox-first; Etsy requires eligible goods/shop;
+Depop/Meta require partnership and Vinted allowlisted Pro access. Poshmark/Grailed
+remain manual with explicit user-confirmed external Live. Saving does not publish;
+updates/publishing are explicit independent actions. Async acceptance is not
+confirmed Live/Delisted. Sales retain currency with no automatic conversion.
+Earlier no-integration sections below describe prior stages, not current code.
+
 ## Document purpose
 
 This document is the product source of truth for Crosslisting. It defines the

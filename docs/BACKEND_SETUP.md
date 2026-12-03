@@ -1,5 +1,11 @@
 # Backend MVP setup and verification
 
+Also read `MARKETPLACE_INTEGRATIONS.md` for the later official connector milestone.
+Its encrypted marketplace credential/event paths use a separately configured
+server-only privileged key. Ordinary inventory/auth clients below still use the
+publishable key and user-session RLS; never substitute a privileged browser key.
+Historical no-integration statements below refer to the original backend stage.
+
 For the current inventory lifecycle extension (editing, archive/delete, manual
 sales, real Sales/Listings, connector contracts), also follow
 `INVENTORY_LIFECYCLE.md`. The existing backend milestone is reported working by

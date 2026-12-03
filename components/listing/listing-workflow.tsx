@@ -16,13 +16,14 @@ import { emptyForm, exampleForm, marketplaces } from "@/lib/listing/config";
 import { marketplaceIssues, validateDetails, validatePricing } from "@/lib/listing/validation";
 import type { FieldErrors, ListingFormState, LocalPhoto, MarketplaceDraft, MarketplaceId, MasterItem } from "@/lib/listing/types";
 import type { MarketplaceListing } from "@/lib/supabase/database.types";
+import type { ConnectionView } from "@/lib/connectors/views";
 
 export interface EditListingState {
   id: string; revision: number; form: ListingFormState; photos: LocalPhoto[];
   listings: MarketplaceListing[];
 }
 
-export function ListingWorkflow({ initial }: { initial?: EditListingState }) {
+export function ListingWorkflow({ initial,connections=[] }: { initial?: EditListingState;connections?:ConnectionView[] }) {
   const router = useRouter();
   const [form, setForm] = useState<ListingFormState>(()=>initial?.form ?? emptyForm());
   const [photos, setPhotos] = useState<LocalPhoto[]>(()=>initial?.photos ?? []);
@@ -143,7 +144,7 @@ export function ListingWorkflow({ initial }: { initial?: EditListingState }) {
     <PageHeader title={initial ? "Edit listing" : "Create listing"} description={initial ? "Update this master item, photos, and marketplace overrides. Existing external/sold states are preserved." : "Build one master item, then tailor its listings for each marketplace."} />
     <fieldset disabled={busy} className="min-w-0 space-y-6">
     <div className="flex flex-col gap-3 border-y border-border py-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-xs leading-5 text-muted-foreground"><span className="font-semibold text-foreground">Private inventory.</span> Save your item, photos, and marketplace settings to your account. External publishing is not available yet.</p>
+      <p className="text-xs leading-5 text-muted-foreground"><span className="font-semibold text-foreground">Private inventory.</span> Saving does not publish. Review official provider requirements here, save, then publish or synchronize from the item page. Production publishing can incur marketplace fees.</p>
       {!initial ? <button type="button" className="shrink-0 text-xs font-medium text-brand underline underline-offset-2" onClick={() => { setForm(exampleForm()); clearPhotos(); setStep(0); setErrors({}); setNotice("Example fields loaded, not saved. Choose your own photos. Saving will create a real inventory item."); }}>Load example fields</button> : null}
     </div>
     {initial?.listings.length ? <details className="text-xs leading-6 text-muted-foreground"><summary className="cursor-pointer font-medium">Stored marketplace state and missing information</summary><ul>{initial.listings.map(listing=><li key={listing.id}>{listing.marketplace}: {listing.status} · {listing.missing_fields.length ? `Missing: ${listing.missing_fields.join(", ")}` : "No stored missing fields"}{listing.delisting_status!=="none" ? ` · Delisting ${listing.delisting_status}` : ""}</li>)}</ul></details> : null}
@@ -155,8 +156,8 @@ export function ListingWorkflow({ initial }: { initial?: EditListingState }) {
         {step === 0 ? <ItemDetails {...props} /> : null}
         {step === 1 ? <PhotosSpecifics {...props} photos={photos} addPhotos={addPhotos} removePhoto={removePhoto} reorderPhotos={movePhoto} /> : null}
         {step === 2 ? <PricingShipping {...props} /> : null}
-        {step === 3 ? <MarketplaceSelector drafts={form.marketplaces} toggle={id => updateDraft(id, { selected: !form.marketplaces[id].selected })} error={errors.marketplaces} /> : null}
-        {step === 4 ? <MarketplaceReview form={form} photoCount={photos.length} updateDraft={updateDraft} /> : null}
+        {step === 3 ? <MarketplaceSelector drafts={form.marketplaces} connections={connections} toggle={id => updateDraft(id, { selected: !form.marketplaces[id].selected })} error={errors.marketplaces} /> : null}
+        {step === 4 ? <MarketplaceReview form={form} connections={connections} photoCount={photos.length} updateDraft={updateDraft} /> : null}
         {step === 5 ? <FinalReview form={form} photos={photos} editing={Boolean(initial)} /> : null}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
           <button type="button" disabled={step === 0} className={secondaryButton} onClick={() => navigate(step - 1)}>Back</button>

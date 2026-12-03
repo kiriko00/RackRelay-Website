@@ -4,7 +4,9 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 Before running this backend-enabled app, follow [Backend setup](docs/BACKEND_SETUP.md)
 for the owner-applied migrations, Supabase email/redirect configuration, and
-private Storage requirements. Marketplace publishing remains unavailable.
+private Storage requirements. For the new access-gated official integration
+layer, follow [Marketplace integrations](docs/MARKETPLACE_INTEGRATIONS.md) before
+configuring credentials or publishing. No provider is automatically connected.
 For inventory editing, archive/delete, manual sales, and the connector foundation,
 also apply the separately reviewed migration in
 [Inventory lifecycle](docs/INVENTORY_LIFECYCLE.md).

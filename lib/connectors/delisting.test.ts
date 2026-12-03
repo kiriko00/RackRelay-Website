@@ -6,7 +6,8 @@ import { connectorMetadata } from "./config";
 test("missing connectors never fabricate delisting success",async()=>{
   const results=await requestDelisting([{listingId:"a",marketplace:"ebay",externalId:"existing"}],()=>undefined,async()=>{});
   assert.equal(results[0].status,"required");
-  assert(Object.values(connectorMetadata).every(meta=>meta.implemented.length===0));
+  assert.equal(connectorMetadata.poshmark.implemented.length,0);
+  assert.equal(connectorMetadata.grailed.implemented.length,0);
 });
 test("one delist failure does not erase another destination's confirmed outcome",async()=>{
   const persisted:DelistingOutcome[]=[];

@@ -22,7 +22,7 @@ export async function getListings(view:"all"|"live"|"missing"|"errors",page:numb
   }
   let query=supabase.from("marketplace_listings").select("*,inventory_items!inner(*,item_photos(*),marketplace_listings(*))",{count:"exact"}).eq("inventory_items.user_id",owner.id);
   if(view==="live") query=query.eq("status","live");
-  if(view==="errors") query=query.eq("status","error");
+  if(view==="errors") query=query.or("status.eq.error,sync_error.not.is.null,delisting_status.eq.error");
   const {data,error,count}=await query.order("updated_at",{ascending:false}).order("id").range((page-1)*24,page*24-1);
   if(error) throw new Error("Listings could not be loaded");
   const items=await withPhotoUrls(data.map(row=>row.inventory_items),false);
