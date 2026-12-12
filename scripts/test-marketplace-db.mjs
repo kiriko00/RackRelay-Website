@@ -35,12 +35,24 @@ try {
   const legacyRevision=(await db.query("select revision from public.inventory_items where id=$1",[legacy])).rows[0].revision;
   await db.query("select public.record_inventory_sale($1,$2,$3,$4)",[legacy,legacySale,legacyRevision,{marketplace_listing_id:legacyListing,sale_price:25,sold_at:"2026-01-01T00:00:00Z"}]);
   await db.exec("reset role");
-  for(const file of files.filter(f=>f>=boundary))await db.exec(await readFile(resolve(root,"supabase/migrations",file),"utf8"));
+  const legacyManual="12345678-1234-4234-8234-123456789014";
+  for(const file of files.filter(f=>f>=boundary)){
+    await db.exec(await readFile(resolve(root,"supabase/migrations",file),"utf8"));
+    if(file===boundary){
+      await asUser(owner);
+      await db.query("select public.create_inventory_item($1,$2,$3,$4)",[legacyManual,{title:"Pre-existing manual confirmation",quantity:1},[{marketplace:"poshmark",status:"ready",missing_fields:[],marketplace_specifics:{}}],[]]);
+      const l=(await db.query("select id from public.marketplace_listings where item_id=$1",[legacyManual])).rows[0].id;
+      await db.query("select public.record_manual_listing($1,'https://poshmark.com/listing/legacy-test')",[l]);
+      await db.exec("reset role");
+    }
+  }
   await asUser(owner);
   assert.equal((await db.query("select title,status from public.inventory_items where id=$1",[legacy])).rows[0].title,"Existing deployed item");
   assert.equal((await db.query("select external_listing_id from public.marketplace_listings where id=$1",[legacyListing])).rows[0].external_listing_id,"legacy-live");
   assert.equal((await db.query("select currency,source_connection_id from public.sales where id=$1",[legacySale])).rows[0].currency,"USD");
   assert.equal((await db.query("select count(*)::int n from public.item_photos where item_id=$1",[legacy])).rows[0].n,1);
+  const backfilled=(await db.query("select manual_published_at,manual_listing_url,external_state from public.marketplace_listings where item_id=$1",[legacyManual])).rows[0];
+  assert(backfilled.manual_published_at);assert.equal(backfilled.manual_listing_url,"https://poshmark.com/listing/legacy-test");assert.equal(backfilled.external_state,"manually_confirmed_live");
   console.log(`${files.length} migrations applied to isolated PostgreSQL only.`);
   await asUser(owner);
   await db.query("select public.create_inventory_item($1,$2,$3,$4)",[item,{title:"Jacket",quantity:1,default_price:85},[{marketplace:"ebay",status:"ready",missing_fields:[],marketplace_specifics:{}},{marketplace:"etsy",status:"ready",missing_fields:[],marketplace_specifics:{}}],[]]);
@@ -137,10 +149,36 @@ try {
   await assert.rejects(db.query("select public.record_manual_listing($1,$2)",[manualListing,"https://attacker.test/listing"]),/Invalid manual/);
   await asUser(other);await assert.rejects(db.query("select public.record_manual_listing($1,$2)",[manualListing,"https://poshmark.com/listing/test-only"]),/unavailable/);
   await asUser(owner);await db.query("select public.record_manual_listing($1,$2)",[manualListing,"https://poshmark.com/listing/test-only"]);
-  assert.equal((await db.query("select external_state from public.marketplace_listings where id=$1",[manualListing])).rows[0].external_state,"manually_confirmed_live");
+  const manuallyPublished=(await db.query("select external_state,manual_published_at,manual_listing_url from public.marketplace_listings where id=$1",[manualListing])).rows[0];
+  assert.equal(manuallyPublished.external_state,null,"manual confirmation must not write API state");assert(manuallyPublished.manual_published_at);assert.equal(manuallyPublished.manual_listing_url,"https://poshmark.com/listing/test-only");
   const manualRevision=(await db.query("select revision from public.inventory_items where id=$1",[manual])).rows[0].revision;
   await db.query("select public.record_inventory_sale($1,$2,$3,$4)",[manual,"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",manualRevision,{marketplace_listing_id:manualListing,sale_price:45,currency:"GBP",sold_at:soldAt}]);
   assert.equal((await db.query("select currency from public.sales where item_id=$1",[manual])).rows[0].currency,"GBP","ordinary owner manual sales retain their currency");
+  // Manual preparation works for all seven destinations without a connection,
+  // credentials, service-role access, or changes to protected API state.
+  const manualAll="aaaa3333-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const destinations={ebay:"https://www.ebay.com/itm/test-only",etsy:"https://www.etsy.com/listing/test-only",depop:"https://www.depop.com/products/test-only",vinted:"https://www.vinted.com/items/test-only",poshmark:"https://poshmark.com/listing/test-only",grailed:"https://www.grailed.com/listings/test-only",facebook_marketplace:"https://www.facebook.com/marketplace/item/test-only"};
+  await db.query("select public.create_inventory_item($1,$2,$3,$4)",[manualAll,{title:"All manual destinations",quantity:1},Object.keys(destinations).map(marketplace=>({marketplace,status:"ready",missing_fields:[],marketplace_specifics:{}})),[]]);
+  const manualRows=(await db.query("select id,marketplace from public.marketplace_listings where item_id=$1",[manualAll])).rows;
+  for(const l of manualRows){await db.query("select public.record_manual_listing($1,$2)",[l.id,destinations[l.marketplace]]);await db.query("select public.record_manual_listing($1,$2)",[l.id,destinations[l.marketplace]]);}
+  const editRevision=(await db.query("select revision from public.inventory_items where id=$1",[manualAll])).rows[0].revision;
+  const editPayload=Object.keys(destinations).map(marketplace=>({marketplace,status:"ready",missing_fields:[],marketplace_specifics:{}}));
+  await db.query("select public.update_inventory_item($1,$2,gen_random_uuid(),$3,$4,'[]'::jsonb)",[manualAll,editRevision,{title:"Edited manual master",quantity:1,default_price:30},editPayload]);
+  await assert.rejects(db.query("select public.update_inventory_item($1,$2,gen_random_uuid(),$3,$4,'[]'::jsonb)",[manualAll,editRevision,{title:"Stale edit",quantity:1},editPayload]),/Item changed/);
+  assert.equal((await db.query("select count(*)::int n from public.marketplace_listings where item_id=$1 and manual_published_at is not null and external_state is null and connection_id is null",[manualAll])).rows[0].n,7);
+  await assert.rejects(db.query("delete from public.marketplace_listings where id=$1",[manualRows[0].id]),/history must be retained/);
+  await assert.rejects(db.query("select public.record_manual_listing($1,'https://www.ebay.com.evil.test/itm/123')",[manualRows.find(l=>l.marketplace==="ebay").id]),/Invalid manual/);
+  const allRevision=(await db.query("select revision from public.inventory_items where id=$1",[manualAll])).rows[0].revision;
+  await db.query("select public.record_inventory_sale($1,gen_random_uuid(),$2,$3)",[manualAll,allRevision,{sale_channel:"local_pickup",sale_price:25,currency:"USD",sold_at:soldAt}]);
+  assert.equal((await db.query("select count(*)::int n from public.marketplace_listings where item_id=$1 and status='live' and delisting_status='required'",[manualAll])).rows[0].n,7,"a sale must retain all seven unconfirmed manual removals");
+  await asUser(other);await assert.rejects(db.query("select public.confirm_manual_removal($1)",[manualRows[0].id]),/Owned item unavailable/);
+  await asUser(owner);
+  for(const l of manualRows){await db.query("select public.confirm_manual_removal($1)",[l.id]);await db.query("select public.confirm_manual_removal($1)",[l.id]);}
+  assert.equal((await db.query("select count(*)::int n from public.marketplace_listings where item_id=$1 and status='delisted' and manual_removed_at is not null and external_state is null",[manualAll])).rows[0].n,7,"user confirmations never become API confirmations");
+  await assert.rejects(db.query("select public.confirm_manual_removal($1)",[asyncListing]),/manually managed/);
+  const completedRevision=(await db.query("select revision from public.inventory_items where id=$1",[manualAll])).rows[0].revision;
+  await db.query("select public.inventory_lifecycle($1,$2,'delete_begin')",[manualAll,completedRevision]);await db.query("select public.inventory_lifecycle($1,$2,'delete_finish')",[manualAll,completedRevision]);
+  assert.equal((await db.query("select id from public.inventory_items where id=$1",[manualAll])).rows.length,0,"confirmed removals retain safe item deletion");
   await asServer();
   const oauth="test-only-hashed-state";
   await db.query("insert into public.marketplace_oauth_states(state_hash,user_id,marketplace,environment,browser_hash,encrypted_verifier,expires_at) values($1,$2,'etsy','production','browser-hash','test-only-ciphertext',now()+interval '10 minutes')",[oauth,owner]);

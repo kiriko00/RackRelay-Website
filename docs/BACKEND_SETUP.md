@@ -1,5 +1,15 @@
 # Backend MVP setup and verification
 
+## December 2026 rollout update
+
+Read `PRODUCT_EXPERIENCE.md` for the current route map and setup. The protected
+dashboard is `/dashboard`; public `/` and `/demo` need no account. Review/apply
+`20261203180000_manual_assisted_workflows.sql` after all six existing migrations.
+No migration was applied remotely. It adds user-confirmed manual workflows for
+all supported destinations, with separate provenance and owner-scoped RPCs. No
+new environment variables or application dependencies are required. Existing
+Supabase Auth, RLS, private Storage and provider credential setup still apply.
+
 Also read `MARKETPLACE_INTEGRATIONS.md` for the later official connector milestone.
 Its encrypted marketplace credential/event paths use a separately configured
 server-only privileged key. Ordinary inventory/auth clients below still use the

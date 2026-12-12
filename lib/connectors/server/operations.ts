@@ -100,11 +100,12 @@ export async function publishItem(actor:MarketplaceActor,itemId:string,action:"p
     return result;
   });
 }
-export async function drainDelisting(actor:MarketplaceActor,itemId?:string) {
+export async function drainDelisting(actor:MarketplaceActor,itemId?:string,listingId?:string) {
   const owner=await requireMarketplaceActor(actor,"delist");
   const db=marketplaceDatabase();
   let query=db.from("marketplace_listings").select("*,inventory_items!inner(user_id)").eq("inventory_items.user_id",owner).in("delisting_status",["required","error","pending"]);
   if(itemId)query=query.eq("item_id",itemId);
+  if(listingId)query=query.eq("id",listingId);
   const {data,error}=await query.limit(100);if(error)throw new ProviderFailure("delist_queue","Delisting requirements could not be loaded.");
   return independently(data,async listing=>{
     if(!listing.connection_id||!listing.external_listing_id||!isProvider(listing.marketplace))return {listingId:listing.id,state:"Manual verification required"};

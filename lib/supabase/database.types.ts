@@ -30,6 +30,7 @@ export type MarketplaceListing = {
   connection_id: string | null; external_listing_url: string | null;
   provider_references: Json; last_synced_at: string | null; sync_error: string | null;
   external_state: string | null;
+  manual_listing_url: string | null; manual_published_at: string | null; manual_removed_at: string | null;
 };
 export type ItemPhoto = { id: string; item_id: string; storage_path: string; sort_order: number; created_at: string };
 export type Sale = {
@@ -81,6 +82,7 @@ export type Database = {
       record_marketplace_sale:{Args:{p_connection:string;p_event:string;p_listing:string;p_amount:number;p_currency:string;p_sold_at:string};Returns:Json};
       finish_marketplace_operation:{Args:{p_owner:string;p_run:string;p_result:Json};Returns:Json};
       record_manual_listing:{Args:{p_listing:string;p_url:string};Returns:Json};
+      confirm_manual_removal:{Args:{p_listing:string};Returns:Json};
       record_pending_marketplace_sale:{Args:{p_connection:string;p_listing:string};Returns:Json};
     };
     Enums: { [_ in never]: never };

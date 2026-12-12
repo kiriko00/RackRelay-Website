@@ -20,6 +20,7 @@ function fixture(stubs={}) {
     const compiled=ts.transpileModule(readFileSync(file,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
     const localRequire=specifier=>{
       if(specifier==="server-only")return {};
+      if(Object.hasOwn(stubs,specifier))return stubs[specifier];
       if(specifier.startsWith("@/"))return load(resolve(root,`${specifier.slice(2)}.ts`));
       if(specifier.startsWith("."))return load(resolve(dirname(file),`${specifier}.ts`));
       // Missing mocks cannot accidentally open a Supabase/Next connection.
@@ -119,5 +120,30 @@ await check("publish reloads a checkpoint committed before its operation fence",
     },rpc:async name=>{if(name==="claim_marketplace_operation"){claimed=true;return {error:null};}assert.equal(name,"finish_marketplace_operation");return {data:{needs_delist:false},error:null};}})},
   });
   await load("lib/connectors/server/operations").operateListing(actor,"listing","publish");assert(published);assert.equal(loaded,2);assert.equal(networkCalls,0);
+});
+await check("ordered-photo download verifies identity/ownership and rejects traversal before Storage",async()=>{
+  let signedIn=false,owned=false,badPath=false,queries=0,storage=0;
+  const owner="11111111-1111-4111-8111-111111111111",id="22222222-2222-4222-8222-222222222222";
+  const load=fixture({"lib/supabase/server":{createClient:async()=>({auth:{getClaims:async()=>({data:signedIn?{claims:{sub:owner}}:null,error:null})},from:()=>query({data:owned?{id,item_photos:[{storage_path:badPath?`${owner}/${id}/../../other/private.jpg`:`${owner}/${id}/photo.jpg`,sort_order:0}]}:null,error:null},calls=>{queries++;assert(calls.some(c=>c[0]==="eq"&&c[1]==="user_id"&&c[2]===owner));}),storage:{from:()=>({download:async()=>{storage++;return {data:new Blob(["TEST_ONLY_IMAGE"]),error:null};}})}})}});
+  const {GET}=load("app/api/inventory/[id]/photos/route"),request={nextUrl:new URL(`http://localhost/api/inventory/${id}/photos`)};
+  assert.equal((await GET(request,{params:Promise.resolve({id})})).status,401);assert.equal(queries,0);
+  signedIn=true;assert.equal((await GET(request,{params:Promise.resolve({id})})).status,404);assert.equal(storage,0);
+  owned=true;badPath=true;assert.equal((await GET(request,{params:Promise.resolve({id})})).status,400);assert.equal(storage,0);
+  badPath=false;const response=await GET(request,{params:Promise.resolve({id})});assert.equal(response.status,200);assert.equal(response.headers.get("content-type"),"application/zip");assert.equal(response.headers.get("cache-control"),"private, no-store");assert.equal(storage,1);assert.equal(networkCalls,0);
+});
+await check("manual publication/removal uses owner-scoped ordinary clients without provider configuration",async()=>{
+  process.env={};let rpcCalls=0;
+  const listingId="33333333-3333-4333-8333-333333333333";
+  const db={auth:{getClaims:async()=>({data:{claims:{sub:"owner"}},error:null})},from:()=>query({data:{id:listingId,marketplace:"ebay"},error:null},calls=>{assert(calls.some(c=>c[0]==="eq"&&c[1]==="inventory_items.user_id"&&c[2]==="owner"));}),rpc:async(name,args)=>{rpcCalls++;assert(["record_manual_listing","confirm_manual_removal"].includes(name));assert.equal(args.p_listing,listingId);return {data:{id:listingId},error:null};}};
+  const load=fixture({"lib/supabase/server":{createClient:async()=>db},"lib/auth/server":{getIdentity:async()=>({id:"owner"})},"lib/connectors/server/database":{marketplaceDatabase:()=>{throw new Error("Manual workflows must never use privileged database access");}},"next/headers":{cookies:()=>{throw new Error("Unexpected cookie write");}},"next/cache":{revalidatePath:()=>{}}});
+  const {POST}=load("app/api/marketplaces/route");
+  for(const action of ["manualListed","manualRemoved"]){const request=new Request("http://localhost/api/marketplaces",{method:"POST",headers:{Origin:"http://localhost","Content-Type":"application/json"},body:JSON.stringify({action,listingId,url:"https://www.ebay.com/itm/test-only",confirmed:true})});request.nextUrl=new URL(request.url);assert.equal((await POST(request)).status,200);}
+  assert.equal(rpcCalls,2);assert.equal(networkCalls,0);
+});
+await check("per-listing removal retries stay independently owner- and listing-scoped",async()=>{
+  let queries=0;const listingId="33333333-3333-4333-8333-333333333333";
+  const load=fixture({"lib/auth/server":{getIdentity:async()=>({id:"owner"})},"lib/connectors/server/database":{marketplaceDatabase:()=>({from:()=>query({data:[],error:null},calls=>{queries++;assert(calls.some(c=>c[0]==="eq"&&c[1]==="inventory_items.user_id"&&c[2]==="owner"));assert(calls.some(c=>c[0]==="eq"&&c[1]==="id"&&c[2]===listingId));})})}});
+  const actor=await load("lib/connectors/server/authorization").authorizeMarketplaceUser();
+  assert.deepEqual(await load("lib/connectors/server/operations").drainDelisting(actor,undefined,listingId),[]);assert.equal(queries,1);assert.equal(networkCalls,0);
 });
 console.log(`${checks} server security scenarios passed; zero live network requests.`);

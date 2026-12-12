@@ -2,14 +2,11 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { requireIdentity } from "@/lib/auth/server";
 import { createClient } from "@/lib/supabase/server";
-import type { InventoryItem, ItemPhoto, ItemStatus, MarketplaceListing } from "@/lib/supabase/database.types";
+import type { ItemStatus } from "@/lib/supabase/database.types";
+import type { InventoryRecord,InventoryView } from "./types";
+export type {InventoryRecord,InventoryView} from "./types";
 import { PHOTO_BUCKET, uuidPattern } from "@/lib/listing/submission";
-
-export type InventoryRecord = InventoryItem & {
-  item_photos: ItemPhoto[];
-  marketplace_listings: MarketplaceListing[];
-};
-export type InventoryView = InventoryRecord & { photos: (ItemPhoto & { url: string | null })[] };
+import type { InventoryFilters } from "./filters";
 
 export async function withPhotoUrls(records: InventoryRecord[], allPhotos: boolean): Promise<InventoryView[]> {
   const identity = await requireIdentity();
@@ -24,13 +21,18 @@ export async function withPhotoUrls(records: InventoryRecord[], allPhotos: boole
   return ordered.map(item => ({ ...item, photos: (allPhotos ? item.item_photos : item.item_photos.slice(0, 1)).map(photo => ({ ...photo, url: urls.get(photo.storage_path) ?? null })) }));
 }
 
-export async function getInventory(status?: ItemStatus, page = 1, pageSize = 24, recent = false) {
+export async function getInventory(status?: ItemStatus, page = 1, pageSize = 24, recent = false, filters?:InventoryFilters) {
   const identity = await requireIdentity();
   const supabase = await createClient();
   let query = supabase.from("inventory_items").select("*, item_photos(*), marketplace_listings(*)", { count: "exact" }).eq("user_id", identity.id);
   if (status==="archived") query=query.or("status.eq.archived,deletion_pending.eq.true");
   else { query=query.eq("deletion_pending",false); if(status) query=query.eq("status",status); else query=query.neq("status","archived"); }
-  const { data, error, count } = await query.order(recent ? "updated_at" : "created_at", { ascending: false }).order("id").range((page - 1) * pageSize, page * pageSize - 1);
+  if(filters?.q)query=query.or(`title.ilike.%${filters.q}%,brand.ilike.%${filters.q}%,sku.ilike.%${filters.q}%`);
+  if(filters?.category)query=query.eq("category",filters.category);
+  if(filters?.marketplace)query=query.contains("selected_marketplaces",[filters.marketplace]);
+  const sort=filters?.sort;
+  const column=sort==="title"?"title":sort?.startsWith("price")?"default_price":recent||sort==="updated"?"updated_at":"created_at";
+  const { data, error, count } = await query.order(column, { ascending: sort==="title"||sort==="price-asc",nullsFirst:false }).order("id").range((page - 1) * pageSize, page * pageSize - 1);
   if (error) throw new Error("Your inventory could not be loaded.");
   return { items: await withPhotoUrls(data, false), count: count ?? 0 };
 }
@@ -62,6 +64,7 @@ export async function getDashboardCounts() {
     .select("id, inventory_items!inner(user_id)", { count: "exact", head: true })
     .eq("inventory_items.user_id", identity.id)
     .or("status.eq.error,sync_error.not.is.null,missing_fields.neq.{},delisting_status.in.(required,pending,error)");
-  if (counts.some(result => result.error) || attention.error) throw new Error("Dashboard metrics could not be loaded.");
-  return { active: counts[0].count ?? 0, draft: counts[1].count ?? 0, sold: counts[2].count ?? 0, attention: attention.count ?? 0 };
+  const drafts=await supabase.from("marketplace_listings").select("id,inventory_items!inner(user_id,status,deletion_pending)",{count:"exact",head:true}).eq("inventory_items.user_id",identity.id).eq("inventory_items.deletion_pending",false).in("inventory_items.status",["draft","active"]).in("status",["draft","ready"]);
+  if (counts.some(result => result.error) || attention.error||drafts.error) throw new Error("Dashboard metrics could not be loaded.");
+  return { active: counts[0].count ?? 0, draft: counts[1].count ?? 0, draftListings:drafts.count??0, sold: counts[2].count ?? 0, attention: attention.count ?? 0 };
 }

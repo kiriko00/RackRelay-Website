@@ -1,5 +1,15 @@
 # Inventory lifecycle and connector foundation
 
+## Current manual-assisted extension
+
+Read `PRODUCT_EXPERIENCE.md` for the latest experience. Manual publication now
+works for every supported destination; explicit user removal/absence
+confirmations persist separately from API external state. A new versioned
+migration adds these fields/RPCs and retains manual listing history. Sales still
+create independent durable removal requirements, and configured authorized
+providers retain automated orchestration. Ordinary owner sessions/RLS handle
+manual confirmations; no privileged key or provider access is required.
+
 This records the earlier lifecycle milestone. Revision/deletion/photo rules still
 apply. The later authorized integration implementation is documented in
 `MARKETPLACE_INTEGRATIONS.md`, which supersedes statements below that no OAuth,

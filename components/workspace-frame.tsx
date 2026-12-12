@@ -1,0 +1,7 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { SidebarNavigation } from "./sidebar-navigation";
+import { Icon } from "./icons";
+export function WorkspaceFrame({children,email,basePath="",demo=false,footer}:{children:ReactNode;email:string;basePath?:string;demo?:boolean;footer?:ReactNode}) {
+  return <div className="min-h-screen bg-app"><a href="#main-content" className="skip-link">Skip to content</a><SidebarNavigation basePath={basePath} demo={demo} footer={footer}/><div className="min-w-0 lg:pl-60"><header className="hidden h-16 items-center justify-between gap-4 border-b border-border bg-surface px-8 lg:flex"><form action={`${basePath}/inventory`} className="relative w-full max-w-sm"><Icon name="search" className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground"/><input className="control h-10 w-full pl-9" type="search" name="q" aria-label="Search inventory" placeholder="Search inventory…"/></form><div className="flex items-center gap-3"><span className="text-xs text-muted-foreground">{demo?"Fictional inventory · browser only":"Private workspace"}</span><Link href={`${basePath}/settings`} className="grid size-8 place-items-center rounded-full bg-brand-subtle text-xs font-semibold text-brand" aria-label="Account settings">{demo?"DM":email.slice(0,2).toUpperCase()}</Link></div></header><main id="main-content" className="mx-auto min-w-0 max-w-[1600px] px-4 py-6 sm:px-6 lg:px-9 lg:py-8">{children}</main></div></div>;
+}

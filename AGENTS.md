@@ -30,6 +30,14 @@ rules above intact.
 
 ## Current product boundary
 
+- Read `docs/PRODUCT_EXPERIENCE.md` for the current public/workspace/demo
+  experience. `/` and `/privacy` are public; `/demo/**` is an isolated browser-
+  local simulation; the protected dashboard is `/dashboard`. Never introduce
+  Supabase or real provider requests into demo actions or preload real account
+  pages from demo links. Keep manual declarations separate from protected API
+  identities and explicitly label user confirmations versus provider results.
+  Never apply the manual-workflow migration automatically.
+
 - The current milestone includes Supabase email/password authentication,
   seller-owned inventory persistence, private photo storage, item details, and
   database-backed dashboard metrics. See `docs/BACKEND_SETUP.md` for migrations,
@@ -37,8 +45,10 @@ rules above intact.
 - The lifecycle extension adds shared-form edits, archive/delete, manual sales,
   real Sales/Listings, connector contracts, and durable delisting requirements.
   Read `docs/INVENTORY_LIFECYCLE.md` before changing these workflows. Preserve
-  revision checks, deletion fencing, and retryable photo-cleanup jobs. Never mark
-  a listing Delisted without genuine external confirmation.
+  revision checks, deletion fencing, and retryable photo-cleanup jobs. Never
+  describe a listing as API-confirmed Delisted without genuine provider
+  confirmation. Explicit user removal/absence declarations belong in the
+  separate manual fields and must retain user-confirmed provenance.
 - Do not add authentication, a database, Supabase, marketplace APIs, payments,
   or production backend infrastructure unless a task explicitly advances the
   roadmap to that stage.

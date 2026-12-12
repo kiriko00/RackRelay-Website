@@ -1,48 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Crosslisting
 
-## Getting Started
+A resale inventory workspace for clothing, footwear, bags, jewelry and
+accessories. Create a master product, tailor listings for each marketplace, and
+keep sales and remaining removals in view.
 
-Before running this backend-enabled app, follow [Backend setup](docs/BACKEND_SETUP.md)
-for the owner-applied migrations, Supabase email/redirect configuration, and
-private Storage requirements. For the new access-gated official integration
-layer, follow [Marketplace integrations](docs/MARKETPLACE_INTEGRATIONS.md) before
-configuring credentials or publishing. No provider is automatically connected.
-For inventory editing, archive/delete, manual sales, and the connector foundation,
-also apply the separately reviewed migration in
-[Inventory lifecycle](docs/INVENTORY_LIFECYCLE.md).
+## Run locally
 
-Then run the development server:
-
-```bash
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [the public page](http://localhost:3000/) or the
+[interactive demo](http://localhost:3000/demo). The demo needs no account,
+Supabase configuration or marketplace credentials. It stores fictional activity
+in this browser only; Reset Demo restores its initial inventory.
 
-The dashboard lives in `app/(workspace)/page.tsx`; the route group preserves its
-`/` URL while sharing an authenticated layout. Read `AGENTS.md` and relevant
-`docs/` before changing features. Run `npm test`, `npm run lint`, TypeScript
-validation, and a production build after meaningful changes.
+The [real workspace](http://localhost:3000/dashboard) uses Supabase email/password
+authentication, owner-scoped PostgreSQL records and private photo storage. Before
+using it, follow [Backend setup](docs/BACKEND_SETUP.md) and review all migrations.
+Required existing environment names are `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the deployment's
+`NEXT_PUBLIC_SITE_URL` for authentication redirects. Never commit `.env.local`.
+No new environment variables were introduced in this milestone.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+After confirming the correct project is linked, review before applying:
 
-## Learn More
+```sh
+npx supabase migration list --linked
+npx supabase db push --linked --dry-run
+npx supabase db push --linked
+```
 
-To learn more about Next.js, take a look at the following resources:
+The newest migration is `20261203180000_manual_assisted_workflows.sql`; its six
+predecessors must be applied in order. No migrations are run automatically by
+the app or tests. Do not repair history or blindly reapply SQL.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Product experience
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Inventory search, filters, sorting, ordered private photos and revision-checked
+  create/edit/archive/delete workflows.
+- Master information with independent title/description/price overrides and
+  marketplace-specific details.
+- Manual preparation for eBay, Etsy, Depop, Vinted, Poshmark, Grailed and Facebook
+  Marketplace: copy fields/full listing, download photos, save a publication URL,
+  and confirm outstanding removals.
+- Operational dashboard, listing health and real sales records. User-confirmed
+  manual outcomes are labeled separately from provider-confirmed API outcomes.
+- Optional first-item onboarding and a factual privacy/data notice.
+- Interactive, isolated demo with simulated publishing, failure/retry, sales,
+  automatic/manual removals, editing and reset.
 
-## Deploy on Vercel
+Official API adapters are implemented and access-gated. They are **not claimed
+live-verified**: developer approval, credentials, configuration and live acceptance
+remain required. Missing API configuration never blocks manual preparation.
+See [Marketplace integrations](docs/MARKETPLACE_INTEGRATIONS.md) for the existing
+server-only keys and provider-specific setup. No scraper, password collection,
+unofficial browser automation or simulated runtime fallback is used.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Architecture
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js App Router / TypeScript / Tailwind provide public pages, the shared
+responsive workspace and server routes. Supabase supplies authentication,
+owner-RLS database persistence and private Storage. Master inventory items own
+ordered photos, independent marketplace listings and sale records. Manual
+declarations have separate fields from protected API references. Server-only
+adapters handle authorized OAuth, encrypted credentials, publication fences,
+signature-verified webhooks and deduplicated sale/delisting workflows. The demo
+uses a separate pure reducer/localStorage store with no backend connection.
+
+Read [Product experience and rollout](docs/PRODUCT_EXPERIENCE.md),
+[Architecture](docs/ARCHITECTURE.md), [Design system](docs/DESIGN_SYSTEM.md),
+[Inventory lifecycle](docs/INVENTORY_LIFECYCLE.md), and
+[Security review](docs/MARKETPLACE_SECURITY_REVIEW.md). Photo credits are in
+[the demo asset notes](public/demo/README.md).
+
+## Checks
+
+```sh
+npm run lint
+npx next typegen
+npx tsc --noEmit --incremental false
+npm test
+npm run build -- --webpack
+node scripts/check-browser-secrets.mjs
+node scripts/test-application-routes.mjs http://localhost:3000
+```
+
+The last command needs a running local server. Optional isolated PostgreSQL tests
+and the manual acceptance checklist are documented in
+[Product experience](docs/PRODUCT_EXPERIENCE.md). No new application dependencies
+were added. Real provider acceptance, deployed two-account isolation checks and
+operator-specific privacy/terms information remain launch requirements.

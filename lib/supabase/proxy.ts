@@ -1,8 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "./database.types";
+import { isIsolatedPublicRoute } from "../auth/routes";
 
 export async function updateSession(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  // Public/demo routes never instantiate a Supabase client or refresh a real
+  // session. Anonymous demo navigation has no access to workspace services.
+  if(isIsolatedPublicRoute(path))return NextResponse.next();
   let response = NextResponse.next({ request });
   const pendingCookies = new Map<string, Parameters<typeof response.cookies.set>[2]>();
   // Always use a request-local client. Forward both refreshed request cookies
@@ -26,7 +31,6 @@ export async function updateSession(request: NextRequest) {
     } },
   );
   const { data, error } = await supabase.auth.getClaims();
-  const path = request.nextUrl.pathname;
   const isPublic = path === "/sign-in" || path === "/sign-up" || path.startsWith("/auth/");
   if (!isPublic && !path.startsWith("/api/") && (error || !data?.claims.sub)) {
     const url = request.nextUrl.clone();

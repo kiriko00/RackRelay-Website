@@ -44,7 +44,7 @@ export async function signUp(_previous: AuthState, form: FormData): Promise<Auth
   } catch {
     return { error: "Sign up is temporarily unavailable. Please try again." };
   }
-  if (hasSession) redirect("/");
+  if (hasSession) redirect("/onboarding");
   return { message: "Check your email for a confirmation link, then sign in. If you already have an account, use Sign in." };
 }
 

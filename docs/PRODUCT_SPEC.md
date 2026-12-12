@@ -1,5 +1,17 @@
 # Crosslisting Product Specification
 
+## Current product experience milestone
+
+`PRODUCT_EXPERIENCE.md` defines the December 2026 release experience and supersedes
+historical no-backend/no-adapter statements below. The public landing is `/`, the
+protected dashboard is `/dashboard`, and `/demo` is an isolated browser-local
+simulation. All seven supported marketplaces offer manual preparation and
+user-confirmed publication/removal; authorized APIs remain optional and access-
+gated. Manual and API provenance are stored and displayed separately. Inventory
+search/sort/filters, optional onboarding, pending-removal views and privacy
+notices are implemented. No approval, adoption or live-certification claims are
+made. No remote migration is automatically applied.
+
 ## Current authorized integration milestone
 
 Official connector code and access-gated publishing/sync now extend the earlier

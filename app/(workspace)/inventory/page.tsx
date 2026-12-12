@@ -1,5 +1,5 @@
 import { InventoryPageContent } from "@/components/inventory/inventory-page";
 
-export default async function InventoryPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
-  return <InventoryPageContent pageValue={(await searchParams).page} />;
+export default async function InventoryPage({ searchParams }: { searchParams: Promise<Record<string,string|undefined>> }) {
+  const search=await searchParams;return <InventoryPageContent pageValue={search.page} search={search}/>;
 }

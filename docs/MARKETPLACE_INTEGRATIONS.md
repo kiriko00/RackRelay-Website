@@ -1,5 +1,15 @@
 # Official marketplace integration layer
 
+## December 2026 manual-workflow extension
+
+`PRODUCT_EXPERIENCE.md` describes the current UI and the additional
+`20261203180000_manual_assisted_workflows.sql` migration. All seven marketplaces
+now support manual preparation and explicit user publication/removal declarations.
+These never become API confirmations. Existing API-managed/uncertain listings
+must still be reconciled through their protected workflow; manual confirmation
+cannot bypass that fence. Provider approval, credentials and live acceptance
+remain outstanding. No remote migration or real marketplace operation was run.
+
 This guide supersedes earlier no-adapter statements in the backend/lifecycle
 guides. Contracts were reviewed against the official sources below on 2026-11-23.
 Implementation and mocked/local tests are not live provider certification. No

@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --app: #f5f6f7;
+  --app: #f7f8f8;
   --surface: #ffffff;
   --surface-subtle: #f8f9fa;
-  --foreground: #202326;
-  --muted-foreground: #66707a;
-  --border: #e2e5e9;
-  --brand: #244f46;
+  --foreground: #202623;
+  --muted-foreground: #606963;
+  --border: #e0e5e2;
+  --brand: #205543;
   --brand-hover: #1c4039;
   --brand-subtle: #eaf1ef;
 }
@@ -41,6 +41,24 @@ a,
 input {
   -webkit-tap-highlight-color: transparent;
 }
+
+button:not(:disabled),summary { cursor: pointer; }
+:where(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+select { appearance: none; padding-right: 2rem !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23606963'%3E%3Cpath d='m3 4 3 3 3-3'/%3E%3C/svg%3E"); background-position: right .75rem center; background-repeat: no-repeat; }
+.control { min-width: 0; min-height: 2.5rem; border: 1px solid var(--border); border-radius: 6px; background-color: var(--surface); padding: .55rem .75rem; font-size: .875rem; }
+.panel { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--border); padding:1rem 1.25rem; }
+.icon-button { display:grid; place-items:center; width:2.5rem; height:2.5rem; border-radius:6px; border:1px solid var(--border); }
+.nav-item { display:flex; align-items:center; gap:.75rem; min-height:2.5rem; padding:.5rem .75rem; border-radius:6px; font-size:.875rem; color:var(--muted-foreground); }
+.nav-item:hover { background:var(--surface-subtle); color:var(--foreground); }
+.nav-active { background:var(--brand-subtle); color:var(--brand); font-weight:600; }
+.tabs { display:flex; flex-wrap:wrap; gap:.5rem 1.5rem; border-bottom:1px solid var(--border); }
+.tabs a { padding:.75rem 0; color:var(--muted-foreground); font-size:.875rem; border-bottom:2px solid transparent; }
+.tabs a[aria-current=page] { color:var(--brand); font-weight:600; border-color:var(--brand); }
+.skip-link { position:fixed; left:1rem; top:-10rem; z-index:100; background:white; padding:1rem; border:1px solid var(--brand); }
+.skip-link:focus { top:1rem; }
+.marketing-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.07fr); gap:4rem; align-items:center; }
+@media(max-width:900px) { .marketing-grid { grid-template-columns:minmax(0,1fr); gap:2.5rem; } }
 
 ::selection {
   background: #cfe0db;

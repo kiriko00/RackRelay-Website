@@ -1,5 +1,22 @@
 # Crosslisting Architecture
 
+## Current product experience extension
+
+See `PRODUCT_EXPERIENCE.md` for the current implementation and rollout. Public
+landing/privacy and `/demo/**` return before Supabase session creation in Proxy;
+real workspace routes retain both Proxy and server-side identity/ownership/RLS
+checks. The dashboard moved to `/dashboard`. Shared presentation components are
+used by real inventory and a separate browser-local demo reducer/store. Demo
+saves explicitly bypass the real persistence request; no demo API backend exists.
+
+Manual publication/removal declarations have three nullable listing columns and
+owner-scoped invoker RPCs in `20261203180000_manual_assisted_workflows.sql`.
+Provider references, status fences, verified actors and credential grants remain
+protected. Ordered photo export uses an authenticated owner-scoped download
+route, canonical path checks, a ZIP writer, a 50 MB archive cap and individual
+downloads. Onboarding preferences are nonsecret, browser-local and account-scoped.
+Historical future-only statements below are not the current feature boundary.
+
 ## Current official integration extension
 
 The user explicitly advanced to official connector implementation. Read

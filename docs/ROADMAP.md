@@ -1,5 +1,16 @@
 # Crosslisting Roadmap
 
+## Current final product experience milestone
+
+Public landing/privacy, an isolated interactive demo, refined workspace UI,
+optional onboarding, inventory search/filter/sort, manual-assisted publishing for
+all seven destinations, ordered-photo downloads and persistent manual removal
+confirmations are implemented in source. `PRODUCT_EXPERIENCE.md` is the current
+rollout/acceptance guide. The new migration is version controlled and unapplied
+remotely. Provider approval, deployed two-account acceptance and finalized
+operator/privacy information remain release gates. No customer adoption or live
+provider certification is claimed.
+
 ## Current Stage 4/5 source milestone
 
 The user explicitly authorized the official integration layer in one milestone.

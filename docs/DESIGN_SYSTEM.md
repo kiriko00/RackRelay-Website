@@ -2,6 +2,14 @@
 
 ## Design direction
 
+The December 2026 product milestone uses a white/off-white workspace, charcoal
+text, and restrained dark green. Linear, Shopify Admin, Stripe Dashboard and
+Vercel inform clarity and density, without copying their branding. The public
+page may use larger editorial headings; workspace titles remain compact.
+`components/workspace-frame.tsx`, `page-header.tsx`, shared form controls,
+inventory rows, status badges and marketplace identities are the reusable base.
+The public preview and browser-local demo reuse these components.
+
 Crosslisting should feel like a dependable professional operations tool. The
 interface is restrained, practical, and information-dense without becoming
 crowded. Visual choices should help a reseller scan inventory, compare
@@ -48,6 +56,8 @@ Use a neutral foundation with a small, purposeful semantic palette.
 ### Semantic roles
 
 - **Accent/action:** one consistent, accessible brand or action color.
+  Current tokens: brand `#205543`, foreground `#202623`, muted `#606963`,
+  application `#f7f8f8`, surface `#ffffff`, border `#e0e5e2`.
 - **Success/live:** green.
 - **Warning/attention:** amber.
 - **Danger/error:** red.
@@ -62,9 +72,9 @@ thing.
 
 - Use the shared application sans-serif font for UI text and a monospaced font
   only for SKUs, identifiers, or technical values where alignment helps.
-- Use a compact, predictable type scale. Most application text should fall
-  between 12px and 18px; page titles should generally remain between 24px and
-  32px.
+- Use Geist Sans consistently, with Geist Mono reserved for identifiers. Use
+  14–16px for body text, controls and task-critical labels; 12px for secondary
+  metadata. Page titles generally remain 24–28px. Avoid tiny required guidance.
 - Prefer medium or semibold weight for hierarchy rather than extreme size.
 - Body copy should have comfortable line height. Dense table content can use a
   tighter but still readable line height.
@@ -155,6 +165,10 @@ remain discoverable.
 - Keep badges compact and visually quieter than the record title or primary
   action.
 - Use the same status color and wording everywhere.
+- Pair listing status with provenance: user-confirmed publication/removal,
+  API-confirmed result, or unconfirmed internal preparation. Pending/error never
+  means removal is complete. Demo outcomes always retain a visible simulation
+  label/banner, including on detail and form screens.
 
 ### Cards and metrics
 

@@ -10,6 +10,7 @@ import { operateListing,providerReview,publishItem,syncAll,drainDelisting } from
 import { readBoundedText } from "@/lib/connectors/server/request";
 import { uuidPattern } from "@/lib/listing/submission";
 import { authorizeMarketplaceUser } from "@/lib/connectors/server/authorization";
+import { validManualUrl } from "@/lib/manual/marketplaces";
 
 export const runtime="nodejs";
 export async function POST(request:NextRequest) {
@@ -29,12 +30,21 @@ export async function POST(request:NextRequest) {
       if(found.error)throw new ProviderFailure("ownership","Owned manual listing unavailable");
       const p=found.data.marketplace;
       const url=new URL(input.url);
-      if((p!=="poshmark"&&p!=="grailed")||url.protocol!=="https:"||url.username||url.password||![`${p}.com`,`www.${p}.com`].includes(url.hostname))throw new ProviderFailure("manual_confirmation","Use this manual marketplace’s HTTPS listing URL for eligible inventory.");
+      if(!validManualUrl(p,input.url))throw new ProviderFailure("manual_confirmation","Enter this marketplace’s official HTTPS listing URL.");
       const updated=await db.rpc("record_manual_listing",{p_listing:found.data.id,p_url:url.toString()});
       if(updated.error)throw new ProviderFailure("manual_save","Manual listing confirmation could not be saved");result={state:"Live — user confirmed, not API verified"};
     }
+    else if(action==="manualRemoved"&&typeof input.listingId==="string"&&uuidPattern.test(input.listingId)&&input.confirmed===true){
+      const db=await createClient();
+      const removed=await db.rpc("confirm_manual_removal",{p_listing:input.listingId});
+      if(removed.error)throw new ProviderFailure("manual_removal","Removal could not be saved. Confirm this is a pending manually managed listing and apply the manual-workflow migration.");
+      result={state:"Removed — user confirmed, not API verified"};
+    }
     else if(action==="sync")result=await syncAll(actor);
-    else if(action==="retryDelisting")result=await drainDelisting(actor);
+    else if(action==="retryDelisting"){
+      if(input.listingId!==undefined&&(typeof input.listingId!=="string"||!uuidPattern.test(input.listingId)))throw new ProviderFailure("input","Invalid listing identifier");
+      result=await drainDelisting(actor,undefined,input.listingId as string|undefined);
+    }
     else if(["publishItem","updateItem","statusItem"].includes(String(action))&&typeof input.itemId==="string"&&uuidPattern.test(input.itemId))result=await publishItem(actor,input.itemId,action==="publishItem"?"publish":action==="updateItem"?"update":"status");
     else if(["review","publish","update","delist","status"].includes(String(action))&&typeof input.listingId==="string"&&uuidPattern.test(input.listingId))result=action==="review"?await providerReview(actor,input.listingId):await operateListing(actor,input.listingId,action as "publish"|"update"|"delist"|"status");
     else if(p&&action==="connect") {
