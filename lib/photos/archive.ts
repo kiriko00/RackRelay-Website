@@ -2,6 +2,11 @@
 function crc32(bytes:Uint8Array){let crc=0xffffffff;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
 export function photoArchive(files:{name:string;bytes:Uint8Array}[]) {
   if(files.length>12)throw new Error("Keep at most 12 photos.");
+  return zipArchive(files);
+}
+// Bounded multi-item archives reuse the exact ZIP format used by photo exports.
+export function zipArchive(files:{name:string;bytes:Uint8Array}[]) {
+  if(files.length>288||new Set(files.map(f=>f.name.toLowerCase())).size!==files.length)throw new Error("Too many files or duplicate archive filenames.");
   const chunks:Uint8Array[]=[],central:Uint8Array[]=[];let offset=0;
   for(const file of files){
     if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(file.name)||/[\r\n]/.test(file.name))throw new Error("Unsafe archive filename");

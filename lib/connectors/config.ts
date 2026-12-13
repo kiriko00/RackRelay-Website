@@ -1,5 +1,6 @@
 import type { ConnectorMetadata } from "./types";
 import type { Marketplace } from "../supabase/database.types";
+export { assistedCapabilities, assistedMethod } from "../assisted/capabilities";
 
 // Official contracts reviewed 2026-11-23. Implementation != granted access.
 const planned = ["connect", "create", "update", "delist", "status", "sales"] as const;

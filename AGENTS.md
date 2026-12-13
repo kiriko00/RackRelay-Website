@@ -64,6 +64,12 @@ rules above intact.
 - Clearly distinguish mock/demo behavior from real, persisted, or integrated
   functionality in both the UI and implementation notes. Never imply that a
   simulated publish, sale, sync, or delist operation reached a marketplace.
+- Read `docs/MARKETPLACE_ASSISTED_LISTING.md` before changing exports or assisted
+  publishing. Use verified official templates and explicit seller eligibility;
+  never guess columns, taxonomy IDs, URL parameters or import support. Keep
+  private photos private, protect CSV cells against spreadsheet injection, and
+  recheck ownership for every batch item. Downloads/opened links never establish
+  external publication. Preserve API connectors and isolated demo behavior.
 - Do not implement features outside the requested scope.
 
 ## Engineering rules

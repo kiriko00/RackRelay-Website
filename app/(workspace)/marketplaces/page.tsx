@@ -1,4 +1,4 @@
-import { connectorMetadata } from "@/lib/connectors/config";
+import { assistedCapabilities,connectorMetadata } from "@/lib/connectors/config";
 import { connectionViews } from "@/lib/connectors/server/views";
 import { marketplaceKey } from "@/lib/inventory/presentation";
 import { MarketplaceIdentity } from "@/components/marketplace-identity";
@@ -25,12 +25,12 @@ export default async function MarketplacesPage({searchParams}:{searchParams:Prom
     <div className="grid items-start gap-5 md:grid-cols-2">{views.map(view=>{
       const meta=connectorMetadata[view.provider];return <section key={view.provider} className="panel space-y-4 p-5">
         <div className="flex flex-wrap justify-between gap-3"><h2 className="text-sm font-semibold"><MarketplaceIdentity id={marketplaceKey(view.provider)}/></h2><p className="text-xs font-medium">{view.state}{view.environment?` · ${view.environment}`:""}</p></div>
-        <p className="text-sm font-medium text-brand">Manual listing preparation available</p><p className="text-sm leading-6 text-muted-foreground">{meta.description}</p><p className="text-xs font-medium">Automation: {view.type}</p>
+        <p className="text-sm font-medium text-brand">{assistedCapabilities[view.provider].fileImport?"Official CSV import · seller setup required":"Copy fields & ordered photos"}</p><p className="text-sm leading-6 text-muted-foreground">{assistedCapabilities[view.provider].instructions}</p><p className="text-xs text-muted-foreground">Prefilled listing links: no documented support found.</p><p className="text-sm leading-6 text-muted-foreground">{meta.description}</p><p className="text-xs font-medium">Automation: {view.type}</p>
         <p className="text-xs text-muted-foreground">Connector capabilities: {view.capabilities.join(", ")||"Manual preparation only"}. Capability does not imply account approval.</p>
         {view.provider!=="poshmark"&&view.provider!=="grailed"?<ConnectionControls view={view}/>:<p className="text-xs text-muted-foreground">Copy prepared details and ordered photos from an item page. Confirm externally listed only after creating the listing yourself.</p>}
         {view.connected&&view.id&&view.provider!=="facebook_marketplace"?<p className="break-all text-xs text-muted-foreground">Webhook endpoint: /api/marketplaces/webhooks/{view.provider}/{view.id} — configure the official subscription and signature secret before use.</p>:null}
         {meta.documentation?<a href={meta.documentation} target="_blank" rel="noreferrer" className="inline-block text-xs font-medium text-brand underline">Official documentation</a>:null}
-        <div className="border-t border-border pt-4"><Link href="/inventory" className="text-sm font-medium text-brand">Open inventory for manual listing</Link></div>
+        <div className="border-t border-border pt-4"><Link href="/inventory" className="text-sm font-medium text-brand">Open inventory to prepare listings</Link></div>
       </section>;
     })}</div>
     <section className="rounded-lg border border-border bg-surface p-5"><h2 className="text-sm font-semibold">Recent operations</h2><ul className="mt-3 divide-y divide-border text-xs">{runs.data?.length?runs.data.map(run=><li key={run.id} className="py-3">{run.action} · {run.status}{run.message?` — ${run.message}`:""}</li>):<li>No recorded operations. Apply the migration before enabling connections.</li>}</ul></section>

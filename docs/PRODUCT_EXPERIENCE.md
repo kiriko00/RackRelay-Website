@@ -1,5 +1,11 @@
 # Crosslisting product experience — December 2026 milestone
 
+The December 11 assisted-transfer extension is documented in
+`MARKETPLACE_ASSISTED_LISTING.md`: Inventory selection and single-item preparation
+can populate official seller CSV templates for eBay, Depop and eligible Poshmark
+accounts. File downloads leave statuses unchanged. No verified prefilled URLs or
+live import certification is claimed; API/manual/demo provenance remains separate.
+
 This is the current product boundary. Earlier mock-only or no-connector sections
 in other documents describe historical stages. Nothing in this milestone
 constitutes provider approval, live certification, or a remote deployment.

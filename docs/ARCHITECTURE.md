@@ -1,5 +1,16 @@
 # Crosslisting Architecture
 
+## Assisted exports — 2026-12-11
+
+`lib/assisted` adds centralized capability selection, bounded CSV parsing,
+explicit field mappings and read-only owner-authorized export services.
+`/inventory/export` accepts up to 24 selected items; `/api/inventory/export`
+independently rechecks session/ownership and current listing state. Product
+projection omits private inventory metadata and photo URLs. Private Storage
+downloads produce ordered local ZIPs without public hosting. No schema changes,
+provider mutations or demo backend were added. See `MARKETPLACE_ASSISTED_LISTING.md`
+for supported templates, limitations and acceptance requirements.
+
 ## Current product experience extension
 
 See `PRODUCT_EXPERIENCE.md` for the current implementation and rollout. Public

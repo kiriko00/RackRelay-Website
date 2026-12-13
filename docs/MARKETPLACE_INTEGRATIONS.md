@@ -1,5 +1,13 @@
 # Official marketplace integration layer
 
+## Assisted file workflows — 2026-12-11
+
+Read `MARKETPLACE_ASSISTED_LISTING.md` for current no-developer-access transfer
+options. The capability model distinguishes official API publishing, documented
+file imports, manual preparation and unavailable features. eBay/Depop/eligible
+Poshmark template exports are read-only and never call these connectors. No
+documented prefilled URL is implemented. Existing access/security gates remain.
+
 ## December 2026 manual-workflow extension
 
 `PRODUCT_EXPERIENCE.md` describes the current UI and the additional

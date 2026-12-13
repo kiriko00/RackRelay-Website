@@ -1,5 +1,15 @@
 # Crosslisting Product Specification
 
+## Assisted-transfer extension — 2026-12-11
+
+`MARKETPLACE_ASSISTED_LISTING.md` defines template-based single/bulk preparation
+for eBay, Depop and eligible Poshmark sellers. This task explicitly advances the
+earlier deferred bulk-preparation boundary. Imports are seller-completed external
+workflows; downloading/opening never changes publication status. No documented
+third-party prefilled URLs were verified. Other destinations retain manual
+preparation; Facebook spreadsheet access/format remains unverified. Existing
+authorized APIs and demo isolation remain unchanged.
+
 ## Current product experience milestone
 
 `PRODUCT_EXPERIENCE.md` defines the December 2026 release experience and supersedes

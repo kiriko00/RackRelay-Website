@@ -45,6 +45,10 @@ the app or tests. Do not repair history or blindly reapply SQL.
 - Manual preparation for eBay, Etsy, Depop, Vinted, Poshmark, Grailed and Facebook
   Marketplace: copy fields/full listing, download photos, save a publication URL,
   and confirm outstanding removals.
+- Single-item and current-page bulk preparation for eBay, Depop and eligible
+  Poshmark seller CSV templates, with private ordered photo exports. Read
+  [Assisted listing](docs/MARKETPLACE_ASSISTED_LISTING.md) for access requirements,
+  template mapping and the distinction between local validation and live import.
 - Operational dashboard, listing health and real sales records. User-confirmed
   manual outcomes are labeled separately from provider-confirmed API outcomes.
 - Optional first-item onboarding and a factual privacy/data notice.

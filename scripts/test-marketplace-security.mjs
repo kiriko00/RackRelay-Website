@@ -146,4 +146,28 @@ await check("per-listing removal retries stay independently owner- and listing-s
   const actor=await load("lib/connectors/server/authorization").authorizeMarketplaceUser();
   assert.deepEqual(await load("lib/connectors/server/operations").drainDelisting(actor,undefined,listingId),[]);assert.equal(queries,1);assert.equal(networkCalls,0);
 });
+await check("assisted exports verify every owned item, deny anonymous/foreign selections and never write",async()=>{
+  let signedIn=false,foreign=false,queries=0,downloads=0,oversized=false;
+  const owner="11111111-1111-4111-8111-111111111111",id="22222222-2222-4222-8222-222222222222";
+  const record={id,user_id:owner,title:"Test jacket",description:"Blue denim",brand:"Unbranded",size:"M",color:"Blue",material:"Cotton",sku:"JACKET-1",quantity:1,default_price:80,original_retail_price:100,purchase_cost:999,status:"draft",sold_at:null,deletion_pending:false,selected_marketplaces:["ebay"],item_photos:[{storage_path:`${owner}/${id}/test.jpg`,sort_order:0}],marketplace_listings:[{marketplace:"ebay",title_override:"Override title",description_override:"Override description",price_override:75,status:"ready",connection_id:null,external_listing_id:null,external_state:null,manual_published_at:null,manual_removed_at:null,delisting_status:"none"}]};
+  const db={auth:{getClaims:async()=>({data:signedIn?{claims:{sub:owner}}:null,error:null})},from:table=>{assert.equal(table,"inventory_items");return query({data:foreign?[]:[record],error:null},calls=>{queries++;assert(calls.some(c=>c[0]==="eq"&&c[1]==="user_id"&&c[2]===owner));assert(calls.some(c=>c[0]==="in"&&c[1]==="id"&&c[2][0]===id));assert(!calls.some(c=>["insert","update","delete","upsert"].includes(c[0])));});},storage:{from:()=>({download:async()=>{downloads++;return {data:oversized?{size:51*1024*1024,arrayBuffer:async()=>{throw new Error("Oversized photos must not be buffered");}}:new Blob(["TEST_ONLY_PHOTO"]),error:null};}})}};
+  const load=fixture({"lib/supabase/server":{createClient:async()=>db},"lib/connectors/server/database":{marketplaceDatabase:()=>{throw new Error("Exports must never use a privileged client");}}});
+  const {POST}=load("app/api/inventory/export/route");
+  const template="Action,Custom label (SKU),Category ID,Title,Description,Start price\r\n";
+  const setup={provider:"ebay",template,headerRow:0,mappings:load("lib/assisted/exports").suggestMappings("ebay",template.trim().split(",")),values:{[id]:{"2":"57988"}},mode:"draft",eligible:true,reviewed:true,liveAcknowledged:false};
+  async function request(output="csv",origin="http://localhost",ids=[id]){const r=new Request("http://localhost/api/inventory/export",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json"},body:JSON.stringify({ids,setup,output})});r.nextUrl=new URL(r.url);return POST(r);}
+  assert.equal((await request()).status,401);assert.equal(queries,0);
+  signedIn=true;assert.equal((await request("csv","https://foreign.example")).status,403);assert.equal(queries,0);
+  foreign=true;assert.equal((await request()).status,404);assert.equal(downloads,0);
+  foreign=false;assert.equal((await request("csv","http://localhost",[id,id])).status,400);
+  assert.equal((await request("csv","http://localhost",[id,"33333333-3333-4333-8333-333333333333"])).status,404);assert.equal(downloads,0);
+  const before=JSON.stringify(record),response=await request();assert.equal(response.status,200);assert.equal(response.headers.get("cache-control"),"private, no-store");assert.equal(response.headers.get("x-content-type-options"),"nosniff");
+  const csv=await response.text();assert(csv.includes("Override title")&&csv.includes("Override description")&&csv.includes("75.00"));assert(!csv.includes("999")&&!csv.includes("storage_path")&&!csv.includes(owner));assert.equal(downloads,0);assert.equal(JSON.stringify(record),before);
+  record.item_photos[0].storage_path=`${owner}/${id}/../../other/private.jpg`;assert.equal((await request("photos")).status,400);assert.equal(downloads,0);
+  record.item_photos[0].storage_path=`${owner}/${id}/test.jpg`;
+  const photoResponse=await request("photos");assert.equal(photoResponse.status,200);assert.equal(photoResponse.headers.get("content-type"),"application/zip");assert.equal(downloads,1);
+  oversized=true;assert.equal((await request("photos")).status,413);assert.equal(downloads,2);oversized=false;
+  record.status="sold";assert.equal((await request()).status,422);assert.equal(downloads,2);
+  assert.equal(networkCalls,0);
+});
 console.log(`${checks} server security scenarios passed; zero live network requests.`);

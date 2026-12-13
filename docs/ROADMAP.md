@@ -1,5 +1,14 @@
 # Crosslisting Roadmap
 
+## Assisted listing preparation — 2026-12-11
+
+Single-item and current-page bulk CSV preparation for verified eBay/Depop/eligible
+Poshmark workflows is implemented locally. This explicitly requested slice of
+bulk cross-listing uses seller-supplied official templates and private ordered
+photo exports. Live imports, actual account-template acceptance and inaccessible
+Facebook spreadsheet documentation remain verification gates. No remote migration
+or automatic external publishing was added. See `MARKETPLACE_ASSISTED_LISTING.md`.
+
 ## Current final product experience milestone
 
 Public landing/privacy, an isolated interactive demo, refined workspace UI,
