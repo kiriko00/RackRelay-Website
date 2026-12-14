@@ -11,7 +11,7 @@ import { providerFields } from "@/lib/connectors/fields";
 export function MarketplaceReview({ form, photoCount, updateDraft,connections=[] }: { form: ListingFormState; photoCount: number; updateDraft: (id: MarketplaceId, changes: Partial<MarketplaceDraft>) => void;connections?:ConnectionView[] }) {
   return <FormSection title="Marketplace review" description="Review each destination independently. Missing information on one marketplace does not block another from being ready.">
     <p className="text-xs leading-5 text-muted-foreground">Official connector checks are separate from the internal draft baseline. Account/category requirements can still be rejected by the provider. Saving does not publish or send an update.</p>
-    <div className="space-y-4">
+    <div className="marketplace-review space-y-4">
       {marketplaces.filter(config => form.marketplaces[config.id].selected).map(config => {
         const draft = form.marketplaces[config.id];
         const effective = effectiveListing(form, config);

@@ -29,7 +29,7 @@ export function FieldInfo({ id, label, content }: { id: string; label: string; c
             top: Math.max(16, Math.min(rect.bottom + 8, window.innerHeight - 200)),
           });
         }}
-        className="inline-flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="inline-flex size-9 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-surface-subtle hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4" stroke="currentColor" strokeWidth="1.4">
           <circle cx="10" cy="10" r="7.3" />

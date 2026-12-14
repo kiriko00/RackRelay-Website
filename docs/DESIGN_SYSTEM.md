@@ -2,13 +2,18 @@
 
 ## Design direction
 
-The December 2026 product milestone uses a white/off-white workspace, charcoal
-text, and restrained dark green. Linear, Shopify Admin, Stripe Dashboard and
-Vercel inform clarity and density, without copying their branding. The public
-page may use larger editorial headings; workspace titles remain compact.
-`components/workspace-frame.tsx`, `page-header.tsx`, shared form controls,
-inventory rows, status badges and marketplace identities are the reusable base.
-The public preview and browser-local demo reuse these components.
+The current identity is an editorial inventory desk for fashion resale: warm
+paper, dark ink, restrained oxblood and useful product photography. The public
+website uses typographic composition and actual shared product previews. The
+workspace stays compact, with a dark persistent navigation rail, ruled data
+regions, table-based inventory and an editor sheet. See `VISUAL_REDESIGN.md` for
+Taste Skill use, reasoning, screenshot review and verification limits.
+
+Instrument Serif is reserved for the brand wordmark and public/editorial headings.
+DM Sans handles every workspace heading, label, form and data table. Avoid a
+marketing headline scale inside the working application. No stock photograph is
+passed off as a real seller's product: public previews and demo records are
+explicitly fictional.
 
 Crosslisting should feel like a dependable professional operations tool. The
 interface is restrained, practical, and information-dense without becoming
@@ -56,8 +61,12 @@ Use a neutral foundation with a small, purposeful semantic palette.
 ### Semantic roles
 
 - **Accent/action:** one consistent, accessible brand or action color.
-  Current tokens: brand `#205543`, foreground `#202623`, muted `#606963`,
-  application `#f7f8f8`, surface `#ffffff`, border `#e0e5e2`.
+  Current tokens: brand `#793440`, hover `#5e2631`, brand subtle `#f2e7e7`,
+  foreground `#2c2925`, muted `#6e655d`, application `#f5f2ec`, surface
+  `#fffdfa`, subtle surface `#eeebe4`, decorative border `#d9d2c8`, and control
+  border `#918274`. Control borders are stronger than decorative table rules.
+  The navigation rail
+  uses `#292a26` with text `#f3efe7` and muted text `#c0bcb4`.
 - **Success/live:** green.
 - **Warning/attention:** amber.
 - **Danger/error:** red.
@@ -72,9 +81,11 @@ thing.
 
 - Use the shared application sans-serif font for UI text and a monospaced font
   only for SKUs, identifiers, or technical values where alignment helps.
-- Use Geist Sans consistently, with Geist Mono reserved for identifiers. Use
-  14–16px for body text, controls and task-critical labels; 12px for secondary
-  metadata. Page titles generally remain 24–28px. Avoid tiny required guidance.
+- Use DM Sans for workspace UI. Native monospace may identify SKUs. Use
+  14–16px for form labels and task-critical copy, 12–13px for dense table rows,
+  and 11–12px only for secondary metadata. Workspace titles remain 24–26px.
+  Instrument Serif gives the public site its editorial scale and the wordmark
+  its identity; do not spread serif display typography across operational pages.
 - Prefer medium or semibold weight for hierarchy rather than extreme size.
 - Body copy should have comfortable line height. Dense table content can use a
   tighter but still readable line height.
@@ -115,8 +126,9 @@ remain discoverable.
 ## Surfaces, borders, radii, and shadows
 
 - Use thin, subtle borders to define tables, controls, and grouped content.
-- Use restrained corner radii, normally 6–8px. Pills are reserved for badges,
-  tags, compact filters, and controls whose shape communicates their behavior.
+- Use 2px control corners and 4px for occasional containers. Product photographs
+  and inventory tables have square edges. Status is a small dot plus explicit
+  text, not a filled pill. Do not wrap every task in a rounded card.
 - Avoid applying cards to every piece of content.
 - Use shadows sparingly, primarily for floating layers such as menus, popovers,
   and dialogs. Persistent content should rely on borders and surface contrast.
@@ -133,6 +145,9 @@ remain discoverable.
 - **Destructive:** reserved for destructive operations; pair with direct wording
   and confirmation when consequences are difficult to reverse.
 - Include visible hover, active, focus, disabled, and loading states.
+- Reuse `primaryButton` and `secondaryButton`, backed by `.button` tokens.
+  Controls are at least 42px on desktop and 44px for coarse pointers.
+  Text links remain underlined or otherwise visibly interactive.
 
 ### Forms
 
@@ -162,8 +177,8 @@ remain discoverable.
 - Use one shared badge system for Draft, Ready, Publishing, Live, Error, Sold,
   and Delisted.
 - Pair color with a readable label.
-- Keep badges compact and visually quieter than the record title or primary
-  action.
+- Use compact text and a small dot; avoid a colored background container. Status
+  stays quieter than the record title or primary action.
 - Use the same status color and wording everywhere.
 - Pair listing status with provenance: user-confirmed publication/removal,
   API-confirmed result, or unconfirmed internal preparation. Pending/error never
@@ -252,3 +267,14 @@ Before considering a screen complete, verify that:
 - Empty, loading, error, disabled, and success states are considered.
 - Keyboard focus, contrast, and responsive behavior are usable.
 - The screen does not introduce decorative patterns prohibited by this system.
+
+## Shared implementation
+
+`app/globals.css` owns workspace tokens and reusable controls; `app/editorial.css`
+owns public composition using the same palette and type variables. `Brand`,
+`WorkspaceFrame`, `WorkspaceHeader`, `SidebarNavigation`, `PageHeader`,
+`DashboardStats`, `InventoryList`, `ItemPhoto`, `StatusBadge`, shared `Field` and
+`StepNavigation` establish the system. Marketplace logos remain identifying
+assets, never decorative substitutes or claims of partnership. Desktop tables
+become stacked rows on mobile; preserve their semantic headers and accessible
+item/selection labels.

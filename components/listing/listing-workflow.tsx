@@ -147,7 +147,7 @@ export function ListingWorkflow({ initial,connections=[],demo,preferred=[] }: { 
   const readyCount = marketplaces.filter(config => form.marketplaces[config.id].selected && !marketplaceIssues(form, config, photos.length).length).length;
   const props = { master: form.master, errors, update: updateMaster };
 
-  return <div className="mx-auto max-w-[1200px] space-y-6">
+  return <div className="listing-editor mx-auto max-w-[1200px] space-y-6">
     <PageHeader title={initial ? "Edit listing" : "Create listing"} description={initial ? "Update this master item, photos, and marketplace overrides. Existing external/sold states are preserved." : "Build one master item, then tailor its listings for each marketplace."} />
     <fieldset disabled={busy} className="min-w-0 space-y-6">
     <div className="flex flex-col gap-3 border-y border-border py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -157,7 +157,7 @@ export function ListingWorkflow({ initial,connections=[],demo,preferred=[] }: { 
     {initial?.listings.length ? <details className="text-xs leading-6 text-muted-foreground"><summary className="cursor-pointer font-medium">Stored marketplace state and missing information</summary><ul>{initial.listings.map(listing=><li key={listing.id}>{listing.marketplace}: {listing.status} · {listing.missing_fields.length ? `Missing: ${listing.missing_fields.join(", ")}` : "No stored missing fields"}{listing.delisting_status!=="none" ? ` · Delisting ${listing.delisting_status}` : ""}</li>)}</ul></details> : null}
     <StepNavigation step={step} navigate={navigate} />
     {notice ? <p role="status" className="rounded-md border border-border bg-surface-subtle px-4 py-3 text-sm leading-6">{notice}</p> : null}
-    <div ref={formRegion} tabIndex={-1} aria-label={`Step ${step + 1}: ${steps[step]}`} className="rounded-lg border border-border bg-surface p-4 focus:outline-none sm:p-6">
+    <div ref={formRegion} tabIndex={-1} aria-label={`Step ${step + 1}: ${steps[step]}`} className="editor-sheet focus:outline-none">
       <p className="mb-4 text-xs font-medium text-muted-foreground">Step {step + 1} of {steps.length} · <span className="text-red-600">*</span> Required</p>
       <form noValidate onSubmit={event => { event.preventDefault(); if (step < 5) navigate(step + 1); }}>
         {step === 0 ? <ItemDetails {...props} /> : null}

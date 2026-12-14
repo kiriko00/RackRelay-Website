@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { getDashboardCounts, getInventory } from "@/lib/inventory/queries";
 import { getListings } from "@/lib/inventory/records";
 import { RemovalTaskList } from "@/components/inventory/removal-task-list";
-import { secondaryButton } from "@/components/listing/form-fields";
+import { primaryButton, secondaryButton } from "@/components/listing/form-fields";
 
 export default async function DashboardPage() {
   const [counts, { items },removals] = await Promise.all([getDashboardCounts(), getInventory(undefined, 1, 5, true),getListings("removals",1)]);
@@ -20,7 +20,7 @@ export default async function DashboardPage() {
         action={
           <Link
             href="/create-listing"
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-medium text-white outline-none transition-colors hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+            className={primaryButton}
           >
             <Icon name="plus" className="size-4" />
             Create listing

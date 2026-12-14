@@ -50,7 +50,7 @@ export function AssistedExport({ items, initialProvider = "ebay" }: { items: Exp
     } catch { setMessage("The download could not be completed. Your preparation is still here."); }
     finally { setBusy(false); }
   }
-  return <div className="space-y-6">
+  return <div className="assisted-editor space-y-6">
     <section className="panel space-y-4 p-5">
       <h2 className="text-base font-semibold">1. Choose an official import workflow</h2>
       <label className="block max-w-md space-y-2 text-sm font-medium">Marketplace<select className="control w-full" value={setup.provider} disabled={busy} onChange={e => { setSetup(emptySetup(e.target.value as ImportMarketplace)); setMessage(""); }}><option value="ebay">eBay</option><option value="depop">Depop</option><option value="poshmark">Poshmark</option></select></label>

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { FieldInfo } from "./field-info";
 
-export const secondaryButton = "inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-surface px-3 text-sm font-medium text-foreground hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50";
-export const primaryButton = "inline-flex min-h-10 items-center justify-center rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50";
-const inputStyle = "w-full min-w-0 rounded-md border bg-surface px-3 text-sm leading-5 text-foreground placeholder:text-muted-foreground focus:border-brand focus:outline-2 focus:outline-brand/20";
+export const secondaryButton = "button button-secondary";
+export const primaryButton = "button button-primary";
+const inputStyle = "control w-full text-foreground placeholder:text-muted-foreground";
 
 interface FieldProps {
   id: string;
@@ -33,7 +33,7 @@ export function Field({ id, label, value, onChange, hint, error, required, place
   };
   return (
     <div className="min-w-0 space-y-1.5">
-      <div className="flex min-h-6 items-center gap-1">
+      <div className="field-label flex min-h-9 items-center gap-1">
         {labelIcon}
         <label htmlFor={id} className="text-sm font-medium">{label}{required ? <span aria-hidden="true" className="ml-1 text-red-600">*</span> : null}</label>
         {info ? <FieldInfo id={id} label={label} content={info} /> : null}
@@ -47,5 +47,5 @@ export function Field({ id, label, value, onChange, hint, error, required, place
 }
 
 export function FormSection({ title, description, children, required }: { title: string; description?: string; children: ReactNode; required?: boolean }) {
-  return <section className="space-y-5"><div><h2 className="text-base font-semibold">{title}{required ? <span className="ml-1 text-red-600">*</span> : null}</h2>{description ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p> : null}</div>{children}</section>;
+  return <section className="form-section space-y-5"><div className="form-section-heading"><h2 className="text-base font-semibold">{title}{required ? <span className="ml-1 text-red-600">*</span> : null}</h2>{description ? <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p> : null}</div>{children}</section>;
 }

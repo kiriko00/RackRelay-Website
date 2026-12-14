@@ -1,8 +1,16 @@
+import Link from "next/link";
+import Image from "next/image";
 import { seedDemo } from "@/lib/demo/model";
-import { ItemPhoto } from "@/components/inventory/item-photo";
+import { InventoryList } from "@/components/inventory/inventory-list";
 import { MarketplaceIdentity } from "@/components/marketplace-identity";
-import { marketplaceKey } from "@/lib/inventory/presentation";
-export function WorkspacePreview(){
+import { StatusBadge } from "@/components/status-badge";
+import { marketplaceKey,money } from "@/lib/inventory/presentation";
+
+export function PreparedItemPreview() {
+  const item=seedDemo().items.find(item=>item.id==="bag")!;
+  return <div className="prepared-item"><div className="prepared-photograph"><Image src={item.photos[0].url!} alt="Woven leather shoulder bag from the fictional demo inventory" fill unoptimized loading="eager" sizes="(max-width: 767px) 100vw, 42vw"/><span className="photo-index">01 / Master item</span></div><div className="prepared-record"><div className="prepared-record-heading"><span className="font-mono">{item.sku}</span><span>Fictional product preview</span></div><h2>{item.title}</h2><div className="prepared-item-facts"><span>{item.brand} · {item.size}</span><span>{money(item.default_price)}</span></div><p className="prepared-description">{item.description}</p><div className="prepared-listings"><div className="prepared-listing-label"><span>Destination</span><span>Prepared price</span></div>{item.marketplace_listings.map(listing=><div key={listing.id} className="prepared-listing-row"><MarketplaceIdentity compact id={marketplaceKey(listing.marketplace)}/><span>{money(listing.price_override??item.default_price)}</span><StatusBadge status="Ready"/></div>)}</div><Link href="/demo/inventory/bag" className="text-link">Open this item in the demo <span aria-hidden="true">↗</span></Link><p className="prepared-disclosure">Prepared inside Crosslisting. Nothing published externally.</p></div></div>;
+}
+export function WorkspacePreview() {
   const items=seedDemo().items.slice(0,3);
-  return <div className="overflow-hidden rounded-lg border border-border bg-surface shadow-sm"><div className="flex items-center justify-between border-b border-border bg-surface-subtle px-5 py-3"><p className="text-sm font-semibold">Inventory</p><p className="text-xs text-muted-foreground">Fictional demo preview</p></div><div className="grid grid-cols-[1fr_auto] gap-4 border-b border-border px-5 py-4"><div><p className="text-xs text-muted-foreground">One item. Every destination.</p><p className="mt-1 text-base font-semibold">Everything in its place.</p></div><span className="self-center rounded-md bg-brand-subtle px-3 py-2 text-xs font-medium text-brand">Master inventory</span></div><div className="divide-y divide-border">{items.map(item=><div key={item.id} className="flex items-center gap-3 p-4"><ItemPhoto url={item.photos[0].url} title={item.title}/><div className="min-w-0 flex-1"><p className="text-sm font-medium">{item.title}</p><p className="mt-1 text-xs text-muted-foreground">{item.sku} · {item.size}</p><div className="mt-2 flex flex-wrap gap-3">{item.marketplace_listings.slice(0,2).map(l=><MarketplaceIdentity key={l.id} id={marketplaceKey(l.marketplace)} compact/>)}</div></div><span className="text-sm tabular-nums">${item.default_price}</span></div>)}</div><div className="border-t border-border bg-surface-subtle px-5 py-3 text-xs text-muted-foreground">Separate prices. Shared product information. Clear next steps.</div></div>;
+  return <div className="product-window"><div className="product-window-header"><span>Crosslisting / Inventory</span><span>Fictional demo records</span></div><div className="product-window-title"><h3>All items</h3><span>{items.length} items shown</span></div><InventoryList items={items} basePath="/demo"/></div>;
 }

@@ -1,5 +1,10 @@
 # Crosslisting product experience — December 2026 milestone
 
+The December 14 visual redesign is documented in `VISUAL_REDESIGN.md` and
+`DESIGN_SYSTEM.md`. It introduces an editorial fashion identity, compact shared
+workspace controls and responsive inventory tables. It preserves the product,
+authentication, persistence and marketplace boundaries documented here.
+
 The December 11 assisted-transfer extension is documented in
 `MARKETPLACE_ASSISTED_LISTING.md`: Inventory selection and single-item preparation
 can populate official seller CSV templates for eBay, Depop and eligible Poshmark
