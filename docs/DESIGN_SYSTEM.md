@@ -1,4 +1,4 @@
-# Crosslisting Design System
+# Rackrelay Design System
 
 ## Design direction
 
@@ -61,7 +61,7 @@ Use a neutral foundation with a small, purposeful semantic palette.
 ### Semantic roles
 
 - **Accent/action:** one consistent, accessible brand or action color.
-  Current tokens: brand `#793440`, hover `#5e2631`, brand subtle `#f2e7e7`,
+  Current tokens: brand `#913e29`, hover `#72301f`, brand subtle `#f7e9df`,
   foreground `#2c2925`, muted `#6e655d`, application `#f5f2ec`, surface
   `#fffdfa`, subtle surface `#eeebe4`, decorative border `#d9d2c8`, and control
   border `#918274`. Control borders are stronger than decorative table rules.
@@ -278,3 +278,14 @@ owns public composition using the same palette and type variables. `Brand`,
 assets, never decorative substitutes or claims of partnership. Desktop tables
 become stacked rows on mobile; preserve their semantic headers and accessible
 item/selection labels.
+
+## Rackrelay release identity
+
+The public site pairs a custom Rackrelay wordmark in Instrument Serif with DM Sans for form controls and body text. Warm cream and charcoal support a single burnt-sienna action color. The homepage leads into a usable listing worksheet with a category reference photograph and gives preparation results inline. The compact workspace retains its shared tables, navigation, and status vocabulary.
+
+Use `brand.name` for new product-facing labels. Historical infrastructure IDs, storage keys, and callback paths retain their existing names.
+
+
+### Public product presentation
+
+The homepage uses a single dark, photo-led composition. The featured jacket is a category reference. Its fictional item record stays beside the photograph on desktop and follows it in document order on phones. Preparing listings reveals destinations and their editable prices and descriptions within the same composition. Motion is short, user-triggered, and disabled for reduced-motion preferences.

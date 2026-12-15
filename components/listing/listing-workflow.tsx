@@ -23,7 +23,7 @@ export interface EditListingState {
   listings: MarketplaceListing[];
 }
 
-export function ListingWorkflow({ initial,connections=[],demo,preferred=[] }: { initial?: EditListingState;connections?:ConnectionView[];preferred?:MarketplaceId[];demo?:{photos:LocalPhoto[];onSave:(form:ListingFormState,photos:LocalPhoto[])=>Promise<void>} }) {
+export function ListingWorkflow({ initial,connections=[],demo,preferred=[] }: { initial?: EditListingState;connections?:ConnectionView[];preferred?:MarketplaceId[];demo?:{example:ListingFormState;photos:LocalPhoto[];onSave:(form:ListingFormState,photos:LocalPhoto[])=>Promise<void>} }) {
   const router = useRouter();
   const [form, setForm] = useState<ListingFormState>(()=>{if(initial)return initial.form;const f=emptyForm();for(const id of preferred)f.marketplaces[id].selected=true;return f;});
   const [photos, setPhotos] = useState<LocalPhoto[]>(()=>initial?.photos ?? demo?.photos??[]);
@@ -139,8 +139,8 @@ export function ListingWorkflow({ initial,connections=[],demo,preferred=[] }: { 
     }
   }
   function loadExample() {
-    const example=exampleForm();
-    if(demo)Object.assign(example.master,{title:"Vintage denim jacket",description:"Indigo denim jacket with a contrast collar and light wear. Fictional sample inventory.",brand:"Unbranded",subcategory:"Outerwear",size:"M",measurements:"Chest 22 in; length 25 in"});
+    const example = demo ? structuredClone(demo.example) : exampleForm();
+    if (demo) example.master.sku = "";
     setForm(example);clearPhotos();if(demo)setPhotos(demo.photos);
     setStep(0);setErrors({});setNotice(demo?"Sample fields and a demo photo are ready. Edit them or save a sample draft.":"Example fields loaded, not saved. Choose your own photos. Saving creates a real item.");
   }

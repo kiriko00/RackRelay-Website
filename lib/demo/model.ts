@@ -23,11 +23,17 @@ export function demoItem(id:string,form:ListingFormState,photos:string[],now:str
 }
 export function seedDemo():DemoState {
   const now="2026-12-03T12:00:00.000Z";
-  const entries:[string,string,string,string,string][]=[
-    ["denim","Vintage denim jacket","Clothing","85","denim-jacket"],["sneakers","White and red high-top sneakers","Footwear","110","sneakers"],["bag","Woven leather shoulder bag","Bags","145","leather-bag"],["necklace","Layered gold-tone necklace","Jewelry","42","necklace"],["knit","Midnight knit sweater","Clothing","68","black-knit"],
+  const entries = [
+    { id: "denim", title: "Carhartt WIP Detroit Jacket", brand: "Carhartt WIP", category: "Clothing", price: "85", photo: "denim-jacket", size: "M", color: "Indigo", condition: "Good", description: "Boxy work jacket with a contrast collar. Light fading along the cuffs." },
+    { id: "sneakers", title: "Nike Dunk High Retro", brand: "Nike", category: "Footwear", price: "110", photo: "sneakers", size: "US 9", color: "White / red", condition: "Good", description: "High-top sneakers with light creasing at the toe. Spare laces included." },
+    { id: "bag", title: "Dragon Diffusion Santa Croce Bag", brand: "Dragon Diffusion", category: "Bags", price: "145", photo: "leather-bag", size: "One size", color: "Tan", condition: "Good", description: "Woven shoulder bag with a soft structure and light wear at the base." },
+    { id: "necklace", title: "Missoma Layered Chain Necklace", brand: "Missoma", category: "Jewelry", price: "42", photo: "necklace", size: "One size", color: "Gold tone", condition: "Good", description: "Layered chain with an adjustable clasp and light wear near the fastening." },
+    { id: "knit", title: "Acne Studios Ribbed Crewneck", brand: "Acne Studios", category: "Clothing", price: "68", photo: "black-knit", size: "S", color: "Black", condition: "Good", description: "Ribbed crewneck with a relaxed fit. Minor pilling on the inside of the cuffs." },
   ];
-  const items=entries.map(([id,title,category,price,photo],i)=>{
-    const f=emptyForm();Object.assign(f.master,{title,description:`${title}. Carefully stored, with light signs of wear. See the ordered photos for details. Fictional demo inventory; brand and materials are illustrative.`,category,price,condition:"Good",size:i===0?"M":i===1?"US 9":"One size",color:i===0?"Indigo":"Neutral",quantity:"1",sku:`CL-${1041+i}`,brand:"Unbranded"});
+  const items=entries.map(({id,photo,...details},i)=>{
+    const f=emptyForm();
+    Object.assign(f.master,{...details,quantity:"1",sku:`RR-${1041+i}`});
+    const { price } = details;
     for(const p of ["ebay","depop","poshmark"] as const)f.marketplaces[p].selected=true;
     f.marketplaces.depop.overrides.price=String(Number(price)+5);
     const item=demoItem(id,f,[`/demo/${photo}.jpg`],now);
@@ -35,7 +41,7 @@ export function seedDemo():DemoState {
     return item;
   });
   items[4].status="sold";items[4].sold_at=now;items[4].marketplace_listings=items[4].marketplace_listings.map(l=>({...l,status:l.marketplace==="ebay"?"sold":l.marketplace==="depop"?"delisted":"live",delisting_status:l.marketplace==="poshmark"?"required":l.marketplace==="depop"?"succeeded":"none"}));
-  return {version:1,items,sales:[{id:"demo-sale-knit",item_id:"knit",marketplace_listing_id:items[4].marketplace_listings[0].id,sale_channel:"ebay",sale_price:68,currency:"USD",marketplace_fees:null,shipping_cost:null,sold_at:now,created_at:now,source_connection_id:null,source_event_id:null}],activity:["Knit sweater sold in the demo. Remove its Poshmark listing manually.","Leather bag saved as a draft. Publish it to try a simulated failure and retry."],failures:[]};
+  return {version:1,items,sales:[{id:"demo-sale-knit",item_id:"knit",marketplace_listing_id:items[4].marketplace_listings[0].id,sale_channel:"ebay",sale_price:68,currency:"USD",marketplace_fees:null,shipping_cost:null,sold_at:now,created_at:now,source_connection_id:null,source_event_id:null}],activity:["Acne Studios crewneck sold in the demo. Remove its Poshmark listing manually.","Santa Croce bag saved as a draft. Publish it to try a simulated failure and retry."],failures:[]};
 }
 export function restoreDemo(raw:string|null):DemoState {
   try {

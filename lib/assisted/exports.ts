@@ -92,7 +92,7 @@ export function prepareExport(items: ExportItem[], setup: ExportSetup): ExportPl
     for (const key of poshRequired) if (!keys.includes(key)) issues.push({ message: `The official Poshmark creation template needs its ${key} column.` });
     if (setup.mode === "photos-zip" && !keys.some((k, i) => k === "primary image" && setup.mappings[i].field === "primaryPhoto")) issues.push({ message: "Map the Primary Image column to the covershot filename for photo ZIP import." });
     if (setup.mode === "photos-zip" && !setup.liveAcknowledged) issues.push({ message: "Photos on Your Computer can publish immediately. Explicitly acknowledge publication or use Online Cloud + Draft instead." });
-    warnings.push("Poshmark matches existing listings by SKU. Check your closet for matching SKUs before uploading; Crosslisting cannot detect external duplicates.");
+    warnings.push("Poshmark matches existing listings by SKU. Check your closet for matching SKUs before uploading; Rackrelay cannot detect external duplicates.");
   } else if (setup.mode !== "draft") issues.push({ message: "This provider uses draft CSV plus manually added photos, not a Poshmark photo-import ZIP." });
   const skus = new Set<string>();
   const data = items.map(item => {

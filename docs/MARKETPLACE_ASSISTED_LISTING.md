@@ -1,5 +1,7 @@
 # Marketplace-assisted listing
 
+For the latest signed-out destination checks, reusable column mappings, and the eligible-account upload procedure, see [public launch and marketplace acceptance](PUBLIC_LAUNCH.md#marketplace-acceptance).
+
 Research and local implementation: **2026-12-11**. These findings describe the
 official documentation accessible during this review, not provider certification.
 No seller login, live import/publication, provider API operation, environment-value

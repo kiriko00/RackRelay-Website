@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
   // Route handlers do not inherit Server Actions' same-origin CSRF checks.
-  if (request.headers.get("origin") !== request.nextUrl.origin) return reply({ error: "This request must come from your Crosslisting workspace." }, 403);
+  if (request.headers.get("origin") !== request.nextUrl.origin) return reply({ error: "This request must come from your Rackrelay workspace." }, 403);
   const supabase = await createClient();
   const { data: auth, error: authError } = await supabase.auth.getClaims();
   const owner = auth?.claims.sub;

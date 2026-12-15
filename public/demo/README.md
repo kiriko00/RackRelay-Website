@@ -1,8 +1,8 @@
 # Demo product photography
 
-These are locally served sample photos for the fictional Crosslisting demo and
-public product previews. They are not photographs of a real seller's inventory.
-No photographer, pictured brand, or marketplace is a Crosslisting partner or
+These are locally served sample photos for the fictional Rackrelay demo and
+public product previews. They illustrate sample categories. The photos do not verify the make, model, or authenticity of the fictional branded records.
+No photographer, pictured brand, or marketplace is a Rackrelay partner or
 endorser. Keep the demo's item descriptions fictional and avoid claiming product
 authenticity, provenance, or brand affiliation based on these sample images.
 

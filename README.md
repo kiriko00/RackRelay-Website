@@ -1,98 +1,35 @@
-# Crosslisting
+# Rackrelay
 
-A resale inventory workspace for clothing, footwear, bags, jewelry and
-accessories. Create a master product, tailor listings for each marketplace, and
-keep sales and remaining removals in view.
+Rackrelay is an inventory and listing workspace for fashion resellers. It keeps the record for one physical item together even when a seller prepares different titles, descriptions, and prices for multiple marketplaces.
+
+**Try the portfolio demo** at the existing Vercel project URL after deploying this release. Open **Explore demo**, edit the sample bag, and try simulated publishing, a sale, and one pending removal. Reset Demo restores the starting inventory. [Vercel project URL](https://crosslisting-website-snowy.vercel.app)
+
+![Rackrelay public homepage with an interactive listing example](docs/screenshots/home-desktop.jpg)
+
+## What works
+
+- The public homepage prepares fictional listing previews from a price and selected destinations. The browser-local demo supports item creation and editing, photo ordering, independent marketplace overrides, simulated publishing and retries, sale recording, and removal tasks.
+- The private workspace supports authenticated inventory, private photo storage, sales, manual publication and removal confirmations, and owner-scoped export and download routes.
+- Manual preparation covers seven marketplaces. Eligible accounts can use official eBay, Depop, and Poshmark seller templates. The connector framework requires explicit per-provider approval, credentials, and live acceptance before use.
+
+## Stack and architecture
+
+Next.js App Router, React, TypeScript, Tailwind CSS, and Supabase Auth, Postgres, and Storage. A master inventory item owns marketplace-specific listing rows. The application distinguishes seller declarations from provider-confirmed outcomes. The browser-local demo has a separate data store. The private workspace uses ownership checks, row-level security, and private storage. Connector credentials stay server-side and encrypted.
 
 ## Run locally
 
 ```sh
 npm ci
-npm run dev
+RACKRELAY_PORTFOLIO_ONLY=1 npm run dev
 ```
 
-Open [the public page](http://localhost:3000/) or the
-[interactive demo](http://localhost:3000/demo). The demo needs no account,
-Supabase configuration or marketplace credentials. It stores fictional activity
-in this browser only; Reset Demo restores its initial inventory.
-
-The [real workspace](http://localhost:3000/dashboard) uses Supabase email/password
-authentication, owner-scoped PostgreSQL records and private photo storage. Before
-using it, follow [Backend setup](docs/BACKEND_SETUP.md) and review all migrations.
-Required existing environment names are `NEXT_PUBLIC_SUPABASE_URL`,
-`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and the deployment's
-`NEXT_PUBLIC_SITE_URL` for authentication redirects. Never commit `.env.local`.
-No new environment variables were introduced in this milestone.
-
-After confirming the correct project is linked, review before applying:
-
-```sh
-npx supabase migration list --linked
-npx supabase db push --linked --dry-run
-npx supabase db push --linked
-```
-
-The newest migration is `20261203180000_manual_assisted_workflows.sql`; its six
-predecessors must be applied in order. No migrations are run automatically by
-the app or tests. Do not repair history or blindly reapply SQL.
-
-## Product experience
-
-- Inventory search, filters, sorting, ordered private photos and revision-checked
-  create/edit/archive/delete workflows.
-- Master information with independent title/description/price overrides and
-  marketplace-specific details.
-- Manual preparation for eBay, Etsy, Depop, Vinted, Poshmark, Grailed and Facebook
-  Marketplace: copy fields/full listing, download photos, save a publication URL,
-  and confirm outstanding removals.
-- Single-item and current-page bulk preparation for eBay, Depop and eligible
-  Poshmark seller CSV templates, with private ordered photo exports. Read
-  [Assisted listing](docs/MARKETPLACE_ASSISTED_LISTING.md) for access requirements,
-  template mapping and the distinction between local validation and live import.
-- Operational dashboard, listing health and real sales records. User-confirmed
-  manual outcomes are labeled separately from provider-confirmed API outcomes.
-- Optional first-item onboarding and a factual privacy/data notice.
-- Interactive, isolated demo with simulated publishing, failure/retry, sales,
-  automatic/manual removals, editing and reset.
-
-Official API adapters are implemented and access-gated. They are **not claimed
-live-verified**: developer approval, credentials, configuration and live acceptance
-remain required. Missing API configuration never blocks manual preparation.
-See [Marketplace integrations](docs/MARKETPLACE_INTEGRATIONS.md) for the existing
-server-only keys and provider-specific setup. No scraper, password collection,
-unofficial browser automation or simulated runtime fallback is used.
-
-## Architecture
-
-Next.js App Router / TypeScript / Tailwind provide public pages, the shared
-responsive workspace and server routes. Supabase supplies authentication,
-owner-RLS database persistence and private Storage. Master inventory items own
-ordered photos, independent marketplace listings and sale records. Manual
-declarations have separate fields from protected API references. Server-only
-adapters handle authorized OAuth, encrypted credentials, publication fences,
-signature-verified webhooks and deduplicated sale/delisting workflows. The demo
-uses a separate pure reducer/localStorage store with no backend connection.
-
-Read [Product experience and rollout](docs/PRODUCT_EXPERIENCE.md),
-[Architecture](docs/ARCHITECTURE.md), [Design system](docs/DESIGN_SYSTEM.md),
-[Inventory lifecycle](docs/INVENTORY_LIFECYCLE.md), and
-[Security review](docs/MARKETPLACE_SECURITY_REVIEW.md). Photo credits are in
-[the demo asset notes](public/demo/README.md).
-
-## Checks
+Open [localhost:3000](http://localhost:3000). The portfolio mode runs without Supabase or marketplace credentials. For private development, follow the [backend setup](docs/BACKEND_SETUP.md) and review the [release restrictions](docs/FINAL_RELEASE_REPORT.md).
 
 ```sh
 npm run lint
-npx next typegen
-npx tsc --noEmit --incremental false
+npx tsc --noEmit
 npm test
-npm run build -- --webpack
-node scripts/check-browser-secrets.mjs
-node scripts/test-application-routes.mjs http://localhost:3000
+npm run build
 ```
 
-The last command needs a running local server. Optional isolated PostgreSQL tests
-and the manual acceptance checklist are documented in
-[Product experience](docs/PRODUCT_EXPERIENCE.md). No new application dependencies
-were added. Real provider acceptance, deployed two-account isolation checks and
-operator-specific privacy/terms information remain launch requirements.
+See [public-launch configuration and seller acceptance](docs/PUBLIC_LAUNCH.md) for the account and import checks. See the [release report](docs/FINAL_RELEASE_REPORT.md) for the browser and database checks, licensing, verification limits, and deployment steps. The [assisted listing guide](docs/MARKETPLACE_ASSISTED_LISTING.md) covers seller eligibility and template constraints.

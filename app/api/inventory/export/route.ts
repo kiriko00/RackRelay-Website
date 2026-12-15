@@ -6,7 +6,7 @@ import { readBoundedText } from "@/lib/connectors/server/request";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const reply = (body: object, status: number) => Response.json(body, { status, headers: { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" } });
-  if (request.headers.get("origin") !== request.nextUrl.origin) return reply({ error: "Prepare exports from your Crosslisting workspace." }, 403);
+  if (request.headers.get("origin") !== request.nextUrl.origin) return reply({ error: "Prepare exports from your Rackrelay workspace." }, 403);
   let input: Record<string, unknown>;
   try {
     input = JSON.parse(await readBoundedText(request, 1200000));

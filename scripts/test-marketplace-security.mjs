@@ -45,6 +45,7 @@ function configured() {
   Object.assign(process.env,{
     SUPABASE_SECRET_KEY:"TEST_ONLY_SERVER_KEY",NEXT_PUBLIC_SUPABASE_URL:"https://supabase.example.test",
     MARKETPLACE_APP_ORIGIN:"https://crosslisting.example.test",MARKETPLACE_TOKEN_ENCRYPTION_KEY:"12".repeat(32),
+    RACKRELAY_APPROVED_PROVIDERS:"ebay,etsy,depop,vinted,facebook_marketplace",
     EBAY_CLIENT_ID:"TEST_ONLY",EBAY_CLIENT_SECRET:"TEST_ONLY",EBAY_RUNAME:"TEST_ONLY",
     ETSY_KEYSTRING:"TEST_ONLY",ETSY_SHARED_SECRET:"TEST_ONLY",ETSY_REDIRECT_URI:"https://crosslisting.example.test/api/marketplaces/etsy/callback",
     DEPOP_CLIENT_ID:"TEST_ONLY",DEPOP_CLIENT_SECRET:"TEST_ONLY",DEPOP_REDIRECT_URI:"https://crosslisting.example.test/api/marketplaces/depop/callback",
@@ -61,7 +62,7 @@ await check("all missing provider/shared credentials stop server services before
   const auth=load("lib/connectors/server/authorization"),actor=await auth.authorizeMarketplaceUser();
   const connections=load("lib/connectors/server/connections"),oauth=load("lib/connectors/server/oauth");
   const required={ebay:["EBAY_CLIENT_ID","EBAY_CLIENT_SECRET","EBAY_RUNAME"],etsy:["ETSY_KEYSTRING","ETSY_SHARED_SECRET","ETSY_REDIRECT_URI"],depop:["DEPOP_CLIENT_ID","DEPOP_CLIENT_SECRET","DEPOP_REDIRECT_URI"],vinted:["VINTED_ACCESS_KEY","VINTED_SIGNING_KEY","VINTED_OWNER_USER_ID"],facebook_marketplace:["META_ACCESS_TOKEN","META_CATALOG_ID","META_SELLER_ID","META_SELLER_NAME","META_GRAPH_VERSION","META_OWNER_USER_ID","META_PARTNER_APPROVED"]};
-  for(const [provider,names]of Object.entries(required))for(const name of ["SUPABASE_SECRET_KEY","MARKETPLACE_APP_ORIGIN","MARKETPLACE_TOKEN_ENCRYPTION_KEY",...names]) {
+  for(const [provider,names]of Object.entries(required))for(const name of ["RACKRELAY_APPROVED_PROVIDERS","SUPABASE_SECRET_KEY","MARKETPLACE_APP_ORIGIN","MARKETPLACE_TOKEN_ENCRYPTION_KEY",...names]) {
     configured();delete process.env[name];
     await assert.rejects(connections.loadConnection(actor,provider),error=>error.code==="configuration");
     await assert.rejects(oauth.beginOAuth(provider,actor),error=>error.code==="configuration");
@@ -170,4 +171,57 @@ await check("assisted exports verify every owned item, deny anonymous/foreign se
   record.status="sold";assert.equal((await request()).status,422);assert.equal(downloads,2);
   assert.equal(networkCalls,0);
 });
+await check("signup and recovery fail closed until configured independently of marketplace access", async () => {
+  const release = fixture()("lib/release");
+  process.env.RACKRELAY_ENABLE_REGISTRATION = "1";
+  delete process.env.NEXT_PUBLIC_SITE_URL;
+  assert.equal(release.registrationEnabled(), false);
+  process.env.NEXT_PUBLIC_SITE_URL = "https://rackrelay.example.test";
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "TEST_SITE_KEY";
+  delete process.env.RACKRELAY_PRIVACY_EMAIL;
+  assert.equal(release.recoveryEnabled(), true);
+  assert.equal(release.registrationEnabled(), false);
+  process.env.RACKRELAY_PRIVACY_EMAIL = "privacy@example.test";
+  delete process.env.RACKRELAY_APPROVED_PROVIDERS;
+  assert.equal(release.registrationEnabled(), true);
+  process.env.RACKRELAY_PORTFOLIO_ONLY = "1";
+  assert.equal(release.registrationEnabled(), false);
+  assert.equal(release.recoveryEnabled(), false);
+  delete process.env.RACKRELAY_PORTFOLIO_ONLY;
+  process.env.NEXT_PUBLIC_SITE_URL = "http://rackrelay.example.test";
+  assert.equal(release.registrationEnabled(), false);
+});
+
+await check("password recovery requires verified recovery identity before updating any account", async () => {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://rackrelay.example.test";
+  let verified = false;
+  const calls = [];
+  const client = { auth: {
+    verifyOtp: async (input) => {
+      calls.push(input.type);
+      return verified ? { data: { session: {}, user: { id: "fixture-owner" } }, error: null } : { data: {}, error: {} };
+    },
+    updateUser: async () => { calls.push("updated"); return { error: null }; },
+    signOut: async ({ scope }) => calls.push(scope),
+  } };
+  const load = fixture({
+    "next/navigation": { redirect: path => { throw new Error(path); } },
+    "lib/supabase/server": { createClient: () => { throw new Error("Recovery may not use browser cookies."); } },
+    "@supabase/supabase-js": { createClient: (_url, _key, options) => {
+      assert.equal(options.auth.persistSession, false);
+      return client;
+    } },
+  });
+  const { resetPassword } = load("app/auth/actions");
+  const form = new FormData();
+  form.set("password", "fixture-password");
+  form.set("repeatPassword", "fixture-password");
+  form.set("tokenHash", "synthetic_recovery_token");
+  assert.match((await resetPassword({}, form)).error, /invalid or expired/);
+  assert.deepEqual(calls, ["recovery"]);
+  verified = true;
+  await assert.rejects(resetPassword({}, form), /sign-in\?password=updated/);
+  assert.deepEqual(calls, ["recovery", "recovery", "updated", "global"]);
+});
+
 console.log(`${checks} server security scenarios passed; zero live network requests.`);

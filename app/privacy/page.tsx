@@ -1,12 +1,21 @@
-import Link from "next/link";
-import { Brand } from "@/components/brand";
-export const metadata={title:"Privacy & data | Crosslisting"};
-export default function PrivacyPage(){return <div className="min-h-screen bg-surface"><header className="mx-auto max-w-3xl px-5 py-6"><Brand/></header><main className="mx-auto max-w-3xl space-y-8 px-5 py-10"><div><p className="text-sm text-brand">Product privacy notice · Updated December 3, 2026</p><h1 className="mt-3 text-3xl font-semibold tracking-tight">Privacy & your data</h1><p className="mt-4 text-base leading-7 text-muted-foreground">This notice describes the implemented Crosslisting application. Operator details and launch-specific policies are still being finalized; they are identified below rather than invented.</p></div>{[
-  ["Account information","The real workspace uses Supabase for email/password authentication and session handling. Your account identifier and email identify your private workspace. Auth sessions use browser cookies. Password handling is provided by Supabase Auth."],
-  ["Inventory, sales, and photos","Product information, marketplace-specific overrides, sales, and listing states are saved in Supabase. Uploaded photos use a private Supabase Storage bucket. Time-limited photo URLs allow authorized display and, when you request it, marketplace preparation or publishing. Avoid placing sensitive personal information in product descriptions or photos."],
-  ["Marketplace authorization","Configured, authorized integrations can store encrypted marketplace access/refresh tokens and webhook secrets on the server. These are not available to browser database clients. Explicit API actions may transmit product information and photos to the selected provider. Disconnecting removes locally held credentials; revoke remaining authorization in the provider's own settings if necessary. Disconnect does not remove external listings."],
-  ["Manual-assisted workflows","Copying or downloading a prepared listing does not publish it. When you manually publish or remove a listing, Crosslisting stores your declaration and listing URL. That is user confirmation, not verification through a marketplace API. External websites apply their own policies."],
-  ["Interactive demo and local preferences","The demo stores fictional items, edits, and simulated activity in a separate browser-local storage key. It does not save to your real account or send requests to marketplace APIs. Reset Demo replaces the local sample workspace. Demo photo uploads remain in that browser; do not use sensitive images. Optional onboarding marketplace choices are stored in this browser, scoped to your account identifier."],
-  ["Third-party services and current limits","The implemented real backend depends on Supabase. Deployment hosting and its operational logs depend on the operator's chosen host. Product sample photos are hosted locally and credited in the repository; they are not real seller inventory. Official integration code exists, but developer approval, credentials, configuration, and live acceptance testing remain requirements. This notice does not claim verified provider partnerships."],
-  ["Data controls and outstanding policy details","You can edit, archive, or permanently delete individual inventory items through the application. Safe deletion first resolves external listings and private-photo cleanup; failed cleanup may require a retry. Deletion of an item removes its associated sale history. Account deletion and a full account export are not implemented. No specific retention period, backup deletion deadline, data residency, legal basis, or contact channel is promised here."],
-].map(([title,body])=><section key={title}><h2 className="text-lg font-semibold">{title}</h2><p className="mt-3 text-sm leading-7 text-muted-foreground">{body}</p></section>)}<aside className="panel space-y-3 p-5"><h2 className="font-semibold">Before wider public launch</h2><p className="text-sm leading-7 text-muted-foreground">The developer must supply the legal operator/controller identity and contact, applicable jurisdictions and rights process, actual hosting/subprocessors and locations, retention/backups and deletion policy, and any required terms and cookie disclosures. A qualified reviewer should check the finalized notice against the actual deployment.</p></aside><Link href="/" className="inline-block text-sm font-medium text-brand underline">Crosslisting home</Link></main></div>;}
+import type { Metadata } from "next";
+import { captchaSiteKey, publicSupportEmail } from "@/lib/release";
+import { LegalPage } from "@/components/public/legal-page";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "How Rackrelay handles demo data and private workspace information.",
+  alternates: { canonical: "/privacy" },
+  robots: { index: true, follow: true },
+};
+
+export default function PrivacyPage() {
+  return <LegalPage title="Privacy and data" contact={publicSupportEmail()} sections={[
+    ["Interactive demo", "The public demo stores sample inventory, photos you choose to add, edits, and simulated activity in this browser. Reset Demo restores the fictional inventory. Clearing site data removes the browser’s saved demo state. Use fictional information and non-sensitive photos."],
+    ["Hosting and third parties", "The public site is hosted on Vercel, which may process request information as part of hosting and security operations. The demo uses local assets and does not contact marketplace services. Following a marketplace link takes you to a third party under its own policies."],
+    ["Private accounts and inventory", "Supabase handles account email, password authentication, and session cookies. Supabase also stores inventory, edits, marketplace overrides, and sales. Inventory photos are stored privately and displayed through time-limited links. Onboarding preferences may be stored in the browser."],
+    ...(captchaSiteKey() ? [["Abuse protection", "Cloudflare Turnstile helps protect account forms. It receives browser and network information to evaluate requests."] as [string, string]] : []),
+    ["Marketplace information", "Private workspace users can record external listing URLs and their own publication or removal confirmations. When an authorized integration is enabled, credentials are encrypted server-side and requested provider operations may send listing data and photos to the applicable marketplace."],
+    ["Access, removal, and retention", "Private users can edit, archive, and delete individual inventory items. Removal tasks and photo cleanup may need to be resolved before an item can be deleted. Account-wide data requests are handled by the operator when a contact address is listed below."],
+  ]}/>;
+}

@@ -26,5 +26,5 @@ export function confirmationLabel(listing:MarketplaceListing) {
   if(listing.connection_id&&listing.external_state==="live")return "Live · API confirmed";
   if(listing.connection_id&&listing.external_state==="delisted")return "Removed · API confirmed";
   if(listing.status==="live")return "Live state · verification unavailable";
-  return listing.external_state==="publishing"?"Provider processing · unconfirmed":"Prepared in Crosslisting";
+  return listing.external_state==="publishing"?"Provider processing · unconfirmed":"Prepared in Rackrelay";
 }

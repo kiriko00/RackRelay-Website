@@ -1,13 +1,14 @@
 import "server-only";
 import { digest } from "../security";
 import { record,id,ProviderFailure,type Provider } from "../contracts";
-import { appOrigin } from "./configuration";
+import { appOrigin, requireConfiguration } from "./configuration";
 import { marketplaceDatabase } from "./database";
 import { loadConnection } from "./connections";
 import { drainDelisting,operateListing,syncProvider,syncOrder } from "./operations";
 import { authorizeMarketplaceWebhook,requireMarketplaceActor } from "./authorization";
 
 export function ebayChallenge(connectionId:string,challenge:string) {
+  requireConfiguration("ebay");
   if(!process.env.EBAY_WEBHOOK_VERIFICATION_TOKEN||challenge.length>500)throw new ProviderFailure("challenge","eBay endpoint verification is not configured");
   const url=`${appOrigin()}/api/marketplaces/webhooks/ebay/${connectionId}`;
   return digest(challenge+process.env.EBAY_WEBHOOK_VERIFICATION_TOKEN+url);

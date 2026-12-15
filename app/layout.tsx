@@ -1,32 +1,37 @@
-import type { Metadata } from "next";
-import { DM_Sans, Instrument_Serif } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
+import localFont from "next/font/local";
+import { brand } from "@/lib/brand";
 import "./globals.css";
 
-const interfaceFont = DM_Sans({
+const interfaceFont = localFont({
+  src: "./fonts/dm-sans.woff2",
   variable: "--font-interface",
-  subsets: ["latin"],
+  weight: "100 1000",
+  display: "swap",
 });
 
-const editorialFont = Instrument_Serif({
+const editorialFont = localFont({
+  src: "./fonts/instrument-serif.woff2",
   variable: "--font-editorial",
   weight: "400",
-  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Crosslisting",
-  description: "Centralized resale inventory and cross-listing workspace",
+  metadataBase: new URL(brand.portfolioUrl),
+  title: { default: brand.name, template: `%s | ${brand.name}` },
+  description: brand.description,
+  robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f5f2ec" };
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
   return (
-    <html
-      lang="en"
-      className={`${interfaceFont.variable} ${editorialFont.variable} h-full antialiased`}
-    >
-      <body className="min-h-full bg-app text-foreground">
-        {children}
-      </body>
+    <html lang="en" className={`${interfaceFont.variable} ${editorialFont.variable} h-full antialiased`}>
+      <body className="min-h-full bg-app text-foreground">{children}</body>
     </html>
   );
 }

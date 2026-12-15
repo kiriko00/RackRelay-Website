@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -29,6 +29,12 @@ rules above intact.
   code. Do not assume conventions from an older Next.js version.
 
 ## Current product boundary
+
+- Rackrelay is the public product name. Use `lib/brand.ts` for product-facing
+  names and preserve existing repository, storage, database, and callback IDs.
+- See `docs/FINAL_RELEASE_REPORT.md` for portfolio deployment. Keep production
+  and preview in portfolio mode until private access is explicitly authorized.
+  Public registration and each provider require separate server-side opt-ins.
 
 - Read `docs/PRODUCT_EXPERIENCE.md` for the current public/workspace/demo
   experience. `/` and `/privacy` are public; `/demo/**` is an isolated browser-
@@ -117,3 +123,11 @@ rules above intact.
   run, state why.
 - Keep documentation aligned when a requested product decision changes a
   documented workflow, domain rule, architecture boundary, or roadmap stage.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

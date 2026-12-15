@@ -19,6 +19,8 @@ const required:Record<Provider,string[]>={
 };
 export function missingConfiguration(p:Provider) {
   const missing=["MARKETPLACE_APP_ORIGIN","MARKETPLACE_TOKEN_ENCRYPTION_KEY","SUPABASE_SECRET_KEY",...required[p]].filter(name=>!process.env[name]?.trim());
+  const approved = new Set(process.env.RACKRELAY_APPROVED_PROVIDERS?.split(",").map(value => value.trim()));
+  if (!approved.has(p)) missing.push("Explicit provider release approval");
   if(process.env.MARKETPLACE_TOKEN_ENCRYPTION_KEY&&!/^[a-f\d]{64}$/i.test(process.env.MARKETPLACE_TOKEN_ENCRYPTION_KEY))missing.push("MARKETPLACE_TOKEN_ENCRYPTION_KEY (32-byte hex)");
   try {environment(p);}catch{missing.push("Valid provider environment");}
   if(p==="facebook_marketplace"&&process.env.META_PARTNER_APPROVED!=="yes")missing.push("Explicit Meta partner approval");
