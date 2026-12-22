@@ -1,5 +1,7 @@
 # Rackrelay Design System
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled. The active palette uses deep green, white and sage, with DM Sans for controls and Instrument Serif for the listing banner.
+
 ## Design direction
 
 The current identity is an editorial inventory desk for fashion resale: warm

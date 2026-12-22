@@ -1,5 +1,7 @@
 # Crosslisting Roadmap
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 ## Assisted listing preparation — 2026-12-11
 
 Single-item and current-page bulk CSV preparation for verified eBay/Depop/eligible

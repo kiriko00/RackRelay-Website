@@ -1,5 +1,7 @@
 # Rackrelay public launch
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 ## Release status
 
 The public homepage and optional interactive demo can ship with account access off. Keep public registration closed until the two-account staging check, email delivery, abuse protection, and privacy request process have passed. Marketplace API approvals are independent of inventory, manual listing preparation, and exports. No new database migrations are included here.

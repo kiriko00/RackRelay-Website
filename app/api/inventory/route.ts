@@ -22,6 +22,9 @@ export async function POST(request: NextRequest) {
   try { body = await readMultipart(request, maxBody); } catch (error) {
     return reply({ error: error instanceof UploadTooLarge ? "The upload is too large." : "The upload could not be read. Please retry." }, error instanceof UploadTooLarge ? 413 : 400);
   }
+  if (body.has("expectedOwner") && body.get("expectedOwner") !== owner) {
+    return reply({ error: "Account changed. Review the destination and try again." }, 403);
+  }
   const id = body.get("submissionId");
   if (typeof id !== "string" || !uuidPattern.test(id)) return reply({ error: "Invalid submission ID. Reload the form." }, 400);
   const mode = body.get("mode");

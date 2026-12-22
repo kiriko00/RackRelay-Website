@@ -1,5 +1,7 @@
 # Rackrelay portfolio release
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 ## Release decision
 
 **Go for the public portfolio in demo-only mode after the deploy smoke check.** Public registration and marketplace connector operations require separate approval and verification. The portfolio release needs no new migration, database connection, account, or provider credentials.

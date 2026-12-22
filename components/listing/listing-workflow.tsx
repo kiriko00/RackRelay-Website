@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { cloudPhotos } from "@/lib/desk/storage";
 import { PageHeader } from "@/components/page-header";
 import { ItemDetails } from "./item-details";
 import { PhotosSpecifics } from "./photos-specifics";
@@ -115,10 +116,15 @@ export function ListingWorkflow({ initial,connections=[],demo,preferred=[] }: { 
       body.set("mode", mode);
       body.set("listing", JSON.stringify(form));
       const photoOrder: ({existing:string}|{upload:number})[]=[];
+      const uploads=await cloudPhotos(photos.flatMap(photo=>photo.storagePath || !photo.file ? [] : [photo.file]));
       let uploadIndex=0;
       for (const photo of photos) {
         if (photo.storagePath) photoOrder.push({existing:photo.storagePath});
-        else if (photo.file) { photoOrder.push({upload:uploadIndex++}); body.append("photos", photo.file); }
+        else if (photo.file) {
+          const upload=uploads[uploadIndex];
+          photoOrder.push({upload:uploadIndex++});
+          body.append("photos", upload, upload===photo.file ? photo.file.name : "photo-"+uploadIndex+".jpg");
+        }
         else throw new Error("Reselect your photos before saving.");
       }
       if(initial) { body.set("revision",String(initial.revision)); body.set("mutationId",submissionId.current); body.set("photoOrder",JSON.stringify(photoOrder)); }

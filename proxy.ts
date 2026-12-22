@@ -38,7 +38,9 @@ export async function proxy(request: NextRequest) {
   const publicPath = isIsolatedPublicRoute(path);
   const blocked = portfolioOnly() && !publicPath && !authPath;
   let response: NextResponse;
-  if (blocked && (path.startsWith("/api/") || request.method !== "GET")) {
+  if (!portfolioOnly() && (path === "/demo" || path.startsWith("/demo/")) && path !== "/demo/README.md") {
+    response = NextResponse.redirect(new URL("/", request.url));
+  } else if (blocked && (path.startsWith("/api/") || request.method !== "GET")) {
     response = new NextResponse(null, { status: 401 });
   } else if (blocked) {
     response = NextResponse.redirect(new URL("/sign-in", request.url));

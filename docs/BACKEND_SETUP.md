@@ -1,10 +1,12 @@
 # Backend MVP setup and verification
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 ## December 2026 rollout update
 
 Read `PRODUCT_EXPERIENCE.md` for the current route map and setup. The protected
 dashboard is `/dashboard`; public `/` and `/demo` need no account. Review/apply
-`20261203180000_manual_assisted_workflows.sql` after all six existing migrations.
+`20261222233859_manual_assisted_workflows.sql` after all six existing migrations.
 No migration was applied remotely. It adds user-confirmed manual workflows for
 all supported destinations, with separate provenance and owner-scoped RPCs. No
 new environment variables or application dependencies are required. Existing

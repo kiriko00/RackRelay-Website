@@ -1,5 +1,7 @@
 # Crosslisting Architecture
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 ## Assisted exports — 2026-12-11
 
 `lib/assisted` adds centralized capability selection, bounded CSV parsing,
@@ -21,7 +23,7 @@ used by real inventory and a separate browser-local demo reducer/store. Demo
 saves explicitly bypass the real persistence request; no demo API backend exists.
 
 Manual publication/removal declarations have three nullable listing columns and
-owner-scoped invoker RPCs in `20261203180000_manual_assisted_workflows.sql`.
+owner-scoped invoker RPCs in `20261222233859_manual_assisted_workflows.sql`.
 Provider references, status fences, verified actors and credential grants remain
 protected. Ordered photo export uses an authenticated owner-scoped download
 route, canonical path checks, a ZIP writer, a 50 MB archive cap and individual

@@ -7,10 +7,10 @@ export function WorkspaceAccess({ portfolio = false }: { portfolio?: boolean }) 
       <Brand/>
       <h1 className="text-3xl font-semibold">Explore the workspace</h1>
       <p className="max-w-prose leading-7 text-muted-foreground">
-        {portfolio ? "Account access is currently unavailable." : "New account creation is currently unavailable."} Try the full inventory, listing, and sale workflow with fictional data in your browser.
+        {portfolio ? "Account access is currently unavailable." : "New account creation is currently unavailable."} You can create listings and track real sales in this browser without an account.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Link className="button button-primary" href="/demo">Explore demo</Link>
+        <Link className="button button-primary" href="/">Open listing workspace</Link>
         {!portfolio && <Link className="button button-secondary" href="/sign-in">Sign in</Link>}
       </div>
       <div className="flex gap-5 text-sm"><Link href="/privacy" className="underline">Privacy</Link><Link href="/terms" className="underline">Terms</Link></div>

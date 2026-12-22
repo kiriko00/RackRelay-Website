@@ -32,13 +32,13 @@ rules above intact.
 
 - Rackrelay is the public product name. Use `lib/brand.ts` for product-facing
   names and preserve existing repository, storage, database, and callback IDs.
-- See `docs/FINAL_RELEASE_REPORT.md` for portfolio deployment. Keep production
-  and preview in portfolio mode until private access is explicitly authorized.
+- Read `docs/SELLER_WORKSPACE.md` for the current product boundary. Production
+  supports browser inventory and existing accounts. Keep preview cloud access off.
   Public registration and each provider require separate server-side opt-ins.
 
 - Read `docs/PRODUCT_EXPERIENCE.md` for the current public/workspace/demo
-  experience. `/` and `/privacy` are public; `/demo/**` is an isolated browser-
-  local simulation; the protected dashboard is `/dashboard`. Never introduce
+  experience. `/` and `/privacy` are public; `/demo/**` redirects home in production and remains
+  an isolated simulation only in portfolio mode; the protected dashboard is `/dashboard`. Never introduce
   Supabase or real provider requests into demo actions or preload real account
   pages from demo links. Keep manual declarations separate from protected API
   identities and explicitly label user confirmations versus provider results.

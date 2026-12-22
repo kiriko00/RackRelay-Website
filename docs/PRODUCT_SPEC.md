@@ -1,5 +1,7 @@
 # Crosslisting Product Specification
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 ## Assisted-transfer extension — 2026-12-11
 
 `MARKETPLACE_ASSISTED_LISTING.md` defines template-based single/bulk preparation

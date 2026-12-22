@@ -25,12 +25,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f5f2ec" };
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f6f7f5" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
   return (
-    <html lang="en" className={`${interfaceFont.variable} ${editorialFont.variable} h-full antialiased`}>
+    <html lang="en" data-type="software" className={`${interfaceFont.variable} ${editorialFont.variable} h-full antialiased`}>
       <body className="min-h-full bg-app text-foreground">{children}</body>
     </html>
   );

@@ -1,5 +1,7 @@
 # Crosslisting product experience — December 2026 milestone
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 The December 14 visual redesign is documented in `VISUAL_REDESIGN.md` and
 `DESIGN_SYSTEM.md`. It introduces an editorial fashion identity, compact shared
 workspace controls and responsive inventory tables. It preserves the product,
@@ -58,7 +60,7 @@ partnership or endorsement. Photo provenance is in `public/demo/README.md`.
 
 ## Migration and setup
 
-New migration: `supabase/migrations/20261203180000_manual_assisted_workflows.sql`.
+New migration: `supabase/migrations/20261222233859_manual_assisted_workflows.sql`.
 Apply after the previous six version-controlled migrations, including the
 integration and security hardening migrations. It adds three nullable manual
 fields, backfills earlier manual confirmations, replaces the owner-scoped manual

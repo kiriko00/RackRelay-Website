@@ -1,5 +1,7 @@
 # Official marketplace integration layer
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
 ## Assisted file workflows — 2026-12-11
 
 Read `MARKETPLACE_ASSISTED_LISTING.md` for current no-developer-access transfer
@@ -11,7 +13,7 @@ documented prefilled URL is implemented. Existing access/security gates remain.
 ## December 2026 manual-workflow extension
 
 `PRODUCT_EXPERIENCE.md` describes the current UI and the additional
-`20261203180000_manual_assisted_workflows.sql` migration. All seven marketplaces
+`20261222233859_manual_assisted_workflows.sql` migration. All seven marketplaces
 now support manual preparation and explicit user publication/removal declarations.
 These never become API confirmations. Existing API-managed/uncertain listings
 must still be reconciled through their protected workflow; manual confirmation

@@ -15,7 +15,11 @@ function emptySetup(provider: ImportMarketplace): ExportSetup {
   return { provider, template: "", headerRow: provider === "poshmark" ? 1 : 0, mappings: [], values: {}, eligible: false, reviewed: false, mode: "draft", liveAcknowledged: false };
 }
 
-export function AssistedExport({ items, initialProvider = "ebay" }: { items: ExportItem[]; initialProvider?: ImportMarketplace }) {
+export function AssistedExport({ items, initialProvider = "ebay", local }: {
+  items: ExportItem[];
+  initialProvider?: ImportMarketplace;
+  local?: { photos: (setup: ExportSetup) => Promise<Blob> };
+}) {
   const [setup, setSetup] = useState(() => emptySetup(initialProvider));
   const [message, setMessage] = useState(""), [busy, setBusy] = useState(false);
   const capability = assistedCapabilities[setup.provider];
@@ -61,23 +65,29 @@ export function AssistedExport({ items, initialProvider = "ebay" }: { items: Exp
     if (!plan || plan.issues.length || parseError) return;
     setBusy(true); setMessage("");
     try {
+      let blob: Blob;
+      if (local) {
+        blob = output === "csv" ? new Blob([plan.csv], {type:"text/csv;charset=utf-8"}) : await local.photos(setup);
+      } else {
       const response = await fetch("/api/inventory/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: items.map(i => i.id), setup, output }) });
       if (!response.ok) {
         const result = await response.json();
         setMessage(result.issues?.map((i: { message: string }) => i.message).join(" ") || result.error || "Export failed. Review your selection."); return;
       }
-      const blob = await response.blob(), url = URL.createObjectURL(blob), anchor = document.createElement("a");
+      blob = await response.blob();
+      }
+      const url = URL.createObjectURL(blob), anchor = document.createElement("a");
       anchor.href = url; anchor.download = `${setup.provider}-${output === "photos" ? "ordered-photos.zip" : "listing-import.csv"}`; anchor.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("Downloaded. Inventory and listing status are unchanged. Upload and review on the marketplace, then confirm publication on the item page only after it is live.");
-    } catch { setMessage("The download could not be completed. Your preparation is still here."); }
+    } catch (error) { setMessage(local && error instanceof Error ? error.message : "The download could not be completed. Your preparation is still here."); }
     finally { setBusy(false); }
   }
   return <div className="assisted-editor space-y-6">
     {message && <p role="status" className="sticky top-2 z-10 border border-border bg-surface p-3 text-sm text-brand">{message}</p>}
     <section className="panel space-y-4 p-5">
       <h2 className="text-base font-semibold">1. Choose an official import workflow</h2>
-      <label className="block max-w-md space-y-2 text-sm font-medium">Marketplace<select className="control w-full" value={setup.provider} disabled={busy} onChange={e => { setSetup(emptySetup(e.target.value as ImportMarketplace)); setMessage(""); }}><option value="ebay">eBay</option><option value="depop">Depop</option><option value="poshmark">Poshmark</option></select></label>
+      <label className="block max-w-md space-y-2 text-sm font-medium">Marketplace<select className="control w-full" value={setup.provider} disabled={busy || !!local} onChange={e => { setSetup(emptySetup(e.target.value as ImportMarketplace)); setMessage(""); }}><option value="ebay">eBay</option><option value="depop">Depop</option><option value="poshmark">Poshmark</option></select></label>
       <p className="text-sm leading-6 text-muted-foreground">{capability.instructions}</p>
       <div className="flex flex-wrap gap-4 text-sm"><a href={capability.sellerUrl} target="_blank" rel="noreferrer" className="text-brand underline">Open seller upload page</a><a href={capability.documentation} target="_blank" rel="noreferrer" className="text-brand underline">Official template instructions</a></div>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 size-4 accent-brand" checked={setup.eligible} onChange={e => update({ eligible: e.target.checked })} />My account has access: {capability.eligibility}.</label>
@@ -117,7 +127,7 @@ export function AssistedExport({ items, initialProvider = "ebay" }: { items: Exp
       <div className="flex flex-wrap gap-3"><button type="button" className={primaryButton} disabled={busy || !plan || !!plan.issues.length || !!parseError} onClick={() => void download("csv")}>{busy ? "Preparing download…" : "Download listing file (.csv)"}</button><button type="button" className={secondaryButton} disabled={busy || !plan || !!plan.issues.length || !!parseError || !items.some(i => i.photoCount)} onClick={() => void download("photos")}>Download ordered photo ZIP</button><a href={capability.sellerUrl} target="_blank" rel="noreferrer" className={secondaryButton}>Open seller upload page</a></div>
       <p className="text-xs leading-5 text-muted-foreground">{setup.provider === "poshmark" && setup.mode === "photos-zip" ? "Upload CSV and the separate photos-only ZIP using Photos on Your Computer. Covershots use SKU-CS; other images use SKU-1, SKU-2, in order. JPEG/PNG only." : "The photo ZIP is for extracting and adding photos yourself. It is not a supported photo-import file for this workflow."} Archives are limited to 50 MB. Check existing external drafts/listings before importing a file again.</p>
 
-      <p className="text-sm leading-6">After publication, return to each <Link href="/inventory" className="text-brand underline">inventory item</Link> to save its listing URL and personally confirm it is live. Opening a page or downloading a file never confirms publication.</p>
+      <p className="text-sm leading-6">After publication, return to each <Link href={local ? "/#inventory" : "/inventory"} className="text-brand underline">inventory item</Link> to save its listing URL and personally confirm it is live. Opening a page or downloading a file never confirms publication.</p>
     </section>
   </div>;
 }
