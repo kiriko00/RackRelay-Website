@@ -1,5 +1,40 @@
 # Crosslisting Product Specification
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
+## Assisted-transfer extension — 2026-12-11
+
+`MARKETPLACE_ASSISTED_LISTING.md` defines template-based single/bulk preparation
+for eBay, Depop and eligible Poshmark sellers. This task explicitly advances the
+earlier deferred bulk-preparation boundary. Imports are seller-completed external
+workflows; downloading/opening never changes publication status. No documented
+third-party prefilled URLs were verified. Other destinations retain manual
+preparation; Facebook spreadsheet access/format remains unverified. Existing
+authorized APIs and demo isolation remain unchanged.
+
+## Current product experience milestone
+
+`PRODUCT_EXPERIENCE.md` defines the December 2026 release experience and supersedes
+historical no-backend/no-adapter statements below. The public landing is `/`, the
+protected dashboard is `/dashboard`, and `/demo` is an isolated browser-local
+simulation. All seven supported marketplaces offer manual preparation and
+user-confirmed publication/removal; authorized APIs remain optional and access-
+gated. Manual and API provenance are stored and displayed separately. Inventory
+search/sort/filters, optional onboarding, pending-removal views and privacy
+notices are implemented. No approval, adoption or live-certification claims are
+made. No remote migration is automatically applied.
+
+## Current authorized integration milestone
+
+Official connector code and access-gated publishing/sync now extend the earlier
+backend/lifecycle boundary. `MARKETPLACE_INTEGRATIONS.md` defines current rollout
+scope/limitations. eBay is Sandbox-first; Etsy requires eligible goods/shop;
+Depop/Meta require partnership and Vinted allowlisted Pro access. Poshmark/Grailed
+remain manual with explicit user-confirmed external Live. Saving does not publish;
+updates/publishing are explicit independent actions. Async acceptance is not
+confirmed Live/Delisted. Sales retain currency with no automatic conversion.
+Earlier no-integration sections below describe prior stages, not current code.
+
 ## Document purpose
 
 This document is the product source of truth for Crosslisting. It defines the

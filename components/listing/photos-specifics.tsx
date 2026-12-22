@@ -6,17 +6,18 @@ import { categoryConfig } from "@/lib/listing/config";
 import type { LocalPhoto } from "@/lib/listing/types";
 
 interface PhotosProps extends MasterFormProps {
+  demo?:boolean;
   photos: LocalPhoto[];
   addPhotos: (files: File[]) => void;
   removePhoto: (id: string) => void;
   reorderPhotos: (sourceId: string, targetId: string) => void;
 }
 
-export function PhotosSpecifics({ master, update, errors, photos, addPhotos, removePhoto, reorderPhotos }: PhotosProps) {
+export function PhotosSpecifics({ master, update, errors, photos, addPhotos, removePhoto, reorderPhotos,demo }: PhotosProps) {
   const [fileError, setFileError] = useState("");
   return (
     <div className="space-y-8">
-      <FormSection title="Photos" required description="Up to 12 JPEG, PNG, or WebP images, 10 MB each. Previews stay local until you save; photos are then uploaded privately.">
+      <FormSection title="Photos" required description={demo?"Demo photos stay in this browser. Small JPEG, PNG, or WebP files work best; browser storage is limited.":"Up to 12 JPEG, PNG, or WebP images, 10 MB each. Large uploads are resized to JPEG in your browser before saving privately. Keep your originals."}>
         <label className={`${secondaryButton} cursor-pointer gap-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand`}>
           Choose local photos
           <input className="sr-only" type="file" required={!photos.length} aria-label="Choose local photos" accept="image/jpeg,image/png,image/webp" multiple onChange={event => {
@@ -32,7 +33,7 @@ export function PhotosSpecifics({ master, update, errors, photos, addPhotos, rem
           <SortablePhotos photos={photos} reorder={reorderPhotos} remove={removePhoto} />
         ) : <div className="rounded-md border border-dashed border-border bg-surface-subtle p-5 text-sm text-muted-foreground">Add at least one photo. The first image becomes the Preview photo.</div>}
       </FormSection>
-      <div className="border-t border-border pt-6"><FormSection title="Product specifics" description="Optional details make the master item more useful across marketplaces.">
+      <details className="border-t border-border pt-6"><summary className="mb-5 text-sm font-medium">Measurements & additional specifics (optional)</summary><FormSection title="Product specifics" description="Optional details make the master item more useful across marketplaces.">
         <Field id="measurements" label="Measurements" multiline value={master.measurements} onChange={measurements => update({ measurements })} placeholder={master.category ? categoryConfig[master.category].measurementHint : "e.g. Length 25 in"} hint="Include units; measure what matters for this item." />
         <div className="grid gap-5 sm:grid-cols-2">
           <Field id="pattern" label="Pattern" value={master.pattern} onChange={pattern => update({ pattern })} />
@@ -40,7 +41,7 @@ export function PhotosSpecifics({ master, update, errors, photos, addPhotos, rem
           <Field id="era" label="Era / year" value={master.era} onChange={era => update({ era })} placeholder="e.g. 1990s" />
           <Field id="country" label="Country of manufacture" value={master.country} onChange={country => update({ country })} />
         </div>
-      </FormSection></div>
+      </FormSection></details>
     </div>
   );
 }

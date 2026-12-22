@@ -8,7 +8,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="page-heading">
       <div className="min-w-0">
         <h1 className="break-words text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-[28px]">
           {title}

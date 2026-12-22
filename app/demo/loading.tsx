@@ -1,0 +1,1 @@
+export default function DemoLoading(){return <main className="mx-auto max-w-4xl px-5 py-12"><p role="status" className="text-sm text-muted-foreground">Loading the browser-local demo workspace…</p></main>;}

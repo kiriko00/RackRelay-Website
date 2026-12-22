@@ -10,3 +10,5 @@ at runtime and no connection or endorsement is implied.
 
 The app displays the real marketplace name alongside each mark. All source
 assets were retrieved on October 14, 2026. No logo or icon package was installed.
+
+The seller workspace applies brand colors to the existing Vinted, Etsy and Facebook glyphs. Their paths remain unchanged.

@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -30,6 +30,20 @@ rules above intact.
 
 ## Current product boundary
 
+- Rackrelay is the public product name. Use `lib/brand.ts` for product-facing
+  names and preserve existing repository, storage, database, and callback IDs.
+- Read `docs/SELLER_WORKSPACE.md` for the current product boundary. Production
+  supports browser inventory and existing accounts. Keep preview cloud access off.
+  Public registration and each provider require separate server-side opt-ins.
+
+- Read `docs/PRODUCT_EXPERIENCE.md` for the current public/workspace/demo
+  experience. `/` and `/privacy` are public; `/demo/**` redirects home in production and remains
+  an isolated simulation only in portfolio mode; the protected dashboard is `/dashboard`. Never introduce
+  Supabase or real provider requests into demo actions or preload real account
+  pages from demo links. Keep manual declarations separate from protected API
+  identities and explicitly label user confirmations versus provider results.
+  Never apply the manual-workflow migration automatically.
+
 - The current milestone includes Supabase email/password authentication,
   seller-owned inventory persistence, private photo storage, item details, and
   database-backed dashboard metrics. See `docs/BACKEND_SETUP.md` for migrations,
@@ -37,19 +51,31 @@ rules above intact.
 - The lifecycle extension adds shared-form edits, archive/delete, manual sales,
   real Sales/Listings, connector contracts, and durable delisting requirements.
   Read `docs/INVENTORY_LIFECYCLE.md` before changing these workflows. Preserve
-  revision checks, deletion fencing, and retryable photo-cleanup jobs. Never mark
-  a listing Delisted without genuine external confirmation.
+  revision checks, deletion fencing, and retryable photo-cleanup jobs. Never
+  describe a listing as API-confirmed Delisted without genuine provider
+  confirmation. Explicit user removal/absence declarations belong in the
+  separate manual fields and must retain user-confirmed provenance.
 - Do not add authentication, a database, Supabase, marketplace APIs, payments,
   or production backend infrastructure unless a task explicitly advances the
   roadmap to that stage.
 - Preserve verified server-side identity checks, owner-scoped queries, and RLS.
   Never use a service-role client to work around ownership failures. Do not apply
   remote migrations or perform destructive remote operations without a request.
-- Marketplace integrations/publishing remain unimplemented. Internal Ready
-  listings must never be described as externally Live or published.
+- Official connector code is implemented and access-gated. Read
+  `docs/MARKETPLACE_INTEGRATIONS.md` before changing integrations. Credentials,
+  approval, migration and live acceptance testing remain required. Preserve
+  server-only token encryption/column grants, OAuth state/PKCE, operation fences
+  and event deduplication. Internal Ready/asynchronous acceptance must never be
+  described as confirmed Live or Delisted.
 - Clearly distinguish mock/demo behavior from real, persisted, or integrated
   functionality in both the UI and implementation notes. Never imply that a
   simulated publish, sale, sync, or delist operation reached a marketplace.
+- Read `docs/MARKETPLACE_ASSISTED_LISTING.md` before changing exports or assisted
+  publishing. Use verified official templates and explicit seller eligibility;
+  never guess columns, taxonomy IDs, URL parameters or import support. Keep
+  private photos private, protect CSV cells against spreadsheet injection, and
+  recheck ownership for every batch item. Downloads/opened links never establish
+  external publication. Preserve API connectors and isolated demo behavior.
 - Do not implement features outside the requested scope.
 
 ## Engineering rules
@@ -97,3 +123,11 @@ rules above intact.
   run, state why.
 - Keep documentation aligned when a requested product decision changes a
   documented workflow, domain rule, architecture boundary, or roadmap stage.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

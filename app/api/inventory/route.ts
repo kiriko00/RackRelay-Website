@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
   const reply = (body: object, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
   // Route handlers do not inherit Server Actions' same-origin CSRF checks.
-  if (request.headers.get("origin") !== request.nextUrl.origin) return reply({ error: "This request must come from your Crosslisting workspace." }, 403);
+  if (request.headers.get("origin") !== request.nextUrl.origin) return reply({ error: "This request must come from your Rackrelay workspace." }, 403);
   const supabase = await createClient();
   const { data: auth, error: authError } = await supabase.auth.getClaims();
   const owner = auth?.claims.sub;
@@ -21,6 +21,9 @@ export async function POST(request: NextRequest) {
   let body: FormData;
   try { body = await readMultipart(request, maxBody); } catch (error) {
     return reply({ error: error instanceof UploadTooLarge ? "The upload is too large." : "The upload could not be read. Please retry." }, error instanceof UploadTooLarge ? 413 : 400);
+  }
+  if (body.has("expectedOwner") && body.get("expectedOwner") !== owner) {
+    return reply({ error: "Account changed. Review the destination and try again." }, 403);
   }
   const id = body.get("submissionId");
   if (typeof id !== "string" || !uuidPattern.test(id)) return reply({ error: "Invalid submission ID. Reload the form." }, 400);

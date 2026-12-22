@@ -1,6 +1,21 @@
-# Crosslisting Design System
+# Rackrelay Design System
+
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled. The active palette uses deep green, white and sage, with DM Sans for controls and Instrument Serif for the listing banner.
 
 ## Design direction
+
+The current identity is an editorial inventory desk for fashion resale: warm
+paper, dark ink, restrained oxblood and useful product photography. The public
+website uses typographic composition and actual shared product previews. The
+workspace stays compact, with a dark persistent navigation rail, ruled data
+regions, table-based inventory and an editor sheet. See `VISUAL_REDESIGN.md` for
+Taste Skill use, reasoning, screenshot review and verification limits.
+
+Instrument Serif is reserved for the brand wordmark and public/editorial headings.
+DM Sans handles every workspace heading, label, form and data table. Avoid a
+marketing headline scale inside the working application. No stock photograph is
+passed off as a real seller's product: public previews and demo records are
+explicitly fictional.
 
 Crosslisting should feel like a dependable professional operations tool. The
 interface is restrained, practical, and information-dense without becoming
@@ -48,6 +63,12 @@ Use a neutral foundation with a small, purposeful semantic palette.
 ### Semantic roles
 
 - **Accent/action:** one consistent, accessible brand or action color.
+  Current tokens: brand `#913e29`, hover `#72301f`, brand subtle `#f7e9df`,
+  foreground `#2c2925`, muted `#6e655d`, application `#f5f2ec`, surface
+  `#fffdfa`, subtle surface `#eeebe4`, decorative border `#d9d2c8`, and control
+  border `#918274`. Control borders are stronger than decorative table rules.
+  The navigation rail
+  uses `#292a26` with text `#f3efe7` and muted text `#c0bcb4`.
 - **Success/live:** green.
 - **Warning/attention:** amber.
 - **Danger/error:** red.
@@ -62,9 +83,11 @@ thing.
 
 - Use the shared application sans-serif font for UI text and a monospaced font
   only for SKUs, identifiers, or technical values where alignment helps.
-- Use a compact, predictable type scale. Most application text should fall
-  between 12px and 18px; page titles should generally remain between 24px and
-  32px.
+- Use DM Sans for workspace UI. Native monospace may identify SKUs. Use
+  14–16px for form labels and task-critical copy, 12–13px for dense table rows,
+  and 11–12px only for secondary metadata. Workspace titles remain 24–26px.
+  Instrument Serif gives the public site its editorial scale and the wordmark
+  its identity; do not spread serif display typography across operational pages.
 - Prefer medium or semibold weight for hierarchy rather than extreme size.
 - Body copy should have comfortable line height. Dense table content can use a
   tighter but still readable line height.
@@ -105,8 +128,9 @@ remain discoverable.
 ## Surfaces, borders, radii, and shadows
 
 - Use thin, subtle borders to define tables, controls, and grouped content.
-- Use restrained corner radii, normally 6–8px. Pills are reserved for badges,
-  tags, compact filters, and controls whose shape communicates their behavior.
+- Use 2px control corners and 4px for occasional containers. Product photographs
+  and inventory tables have square edges. Status is a small dot plus explicit
+  text, not a filled pill. Do not wrap every task in a rounded card.
 - Avoid applying cards to every piece of content.
 - Use shadows sparingly, primarily for floating layers such as menus, popovers,
   and dialogs. Persistent content should rely on borders and surface contrast.
@@ -123,6 +147,9 @@ remain discoverable.
 - **Destructive:** reserved for destructive operations; pair with direct wording
   and confirmation when consequences are difficult to reverse.
 - Include visible hover, active, focus, disabled, and loading states.
+- Reuse `primaryButton` and `secondaryButton`, backed by `.button` tokens.
+  Controls are at least 42px on desktop and 44px for coarse pointers.
+  Text links remain underlined or otherwise visibly interactive.
 
 ### Forms
 
@@ -152,9 +179,13 @@ remain discoverable.
 - Use one shared badge system for Draft, Ready, Publishing, Live, Error, Sold,
   and Delisted.
 - Pair color with a readable label.
-- Keep badges compact and visually quieter than the record title or primary
-  action.
+- Use compact text and a small dot; avoid a colored background container. Status
+  stays quieter than the record title or primary action.
 - Use the same status color and wording everywhere.
+- Pair listing status with provenance: user-confirmed publication/removal,
+  API-confirmed result, or unconfirmed internal preparation. Pending/error never
+  means removal is complete. Demo outcomes always retain a visible simulation
+  label/banner, including on detail and form screens.
 
 ### Cards and metrics
 
@@ -238,3 +269,25 @@ Before considering a screen complete, verify that:
 - Empty, loading, error, disabled, and success states are considered.
 - Keyboard focus, contrast, and responsive behavior are usable.
 - The screen does not introduce decorative patterns prohibited by this system.
+
+## Shared implementation
+
+`app/globals.css` owns workspace tokens and reusable controls; `app/editorial.css`
+owns public composition using the same palette and type variables. `Brand`,
+`WorkspaceFrame`, `WorkspaceHeader`, `SidebarNavigation`, `PageHeader`,
+`DashboardStats`, `InventoryList`, `ItemPhoto`, `StatusBadge`, shared `Field` and
+`StepNavigation` establish the system. Marketplace logos remain identifying
+assets, never decorative substitutes or claims of partnership. Desktop tables
+become stacked rows on mobile; preserve their semantic headers and accessible
+item/selection labels.
+
+## Rackrelay release identity
+
+The public site pairs a custom Rackrelay wordmark in Instrument Serif with DM Sans for form controls and body text. Warm cream and charcoal support a single burnt-sienna action color. The homepage leads into a usable listing worksheet with a category reference photograph and gives preparation results inline. The compact workspace retains its shared tables, navigation, and status vocabulary.
+
+Use `brand.name` for new product-facing labels. Historical infrastructure IDs, storage keys, and callback paths retain their existing names.
+
+
+### Public product presentation
+
+The homepage uses a single dark, photo-led composition. The featured jacket is a category reference. Its fictional item record stays beside the photograph on desktop and follows it in document order on phones. Preparing listings reveals destinations and their editable prices and descriptions within the same composition. Motion is short, user-triggered, and disabled for reduced-motion preferences.

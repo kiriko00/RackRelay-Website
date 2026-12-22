@@ -8,8 +8,8 @@ export const statusLabels: Record<ItemStatus | ListingStatus, "Draft" | "Active"
 export function marketplaceKey(value: Marketplace): MarketplaceKey {
   return value === "facebook_marketplace" ? "facebook" : value;
 }
-export function money(value: number | null) {
-  return value === null ? "Not set" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
+export function money(value: number | null,currency="USD") {
+  return value === null ? "Not set" : new Intl.NumberFormat("en-US", { style: "currency", currency }).format(value);
 }
 export function date(value: string) {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(value));

@@ -1,5 +1,23 @@
 # Backend MVP setup and verification
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
+## December 2026 rollout update
+
+Read `PRODUCT_EXPERIENCE.md` for the current route map and setup. The protected
+dashboard is `/dashboard`; public `/` and `/demo` need no account. Review/apply
+`20261222233859_manual_assisted_workflows.sql` after all six existing migrations.
+No migration was applied remotely. It adds user-confirmed manual workflows for
+all supported destinations, with separate provenance and owner-scoped RPCs. No
+new environment variables or application dependencies are required. Existing
+Supabase Auth, RLS, private Storage and provider credential setup still apply.
+
+Also read `MARKETPLACE_INTEGRATIONS.md` for the later official connector milestone.
+Its encrypted marketplace credential/event paths use a separately configured
+server-only privileged key. Ordinary inventory/auth clients below still use the
+publishable key and user-session RLS; never substitute a privileged browser key.
+Historical no-integration statements below refer to the original backend stage.
+
 For the current inventory lifecycle extension (editing, archive/delete, manual
 sales, real Sales/Listings, connector contracts), also follow
 `INVENTORY_LIFECYCLE.md`. The existing backend milestone is reported working by

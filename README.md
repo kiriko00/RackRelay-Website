@@ -1,32 +1,35 @@
-This is a [Next.js](https://nextjs.org) project created with with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rackrelay
 
-## Getting Started
+Rackrelay is an inventory and listing workspace for fashion resellers. It keeps the record for one physical item together even when a seller prepares different titles, descriptions, and prices for multiple marketplaces.
 
-Before running this backend-enabled app, follow [Backend setup](docs/BACKEND_SETUP.md)
-for the owner-applied migrations, Supabase email/redirect configuration, and
-private Storage requirements. Marketplace publishing remains unavailable.
-For inventory editing, archive/delete, manual sales, and the connector foundation,
-also apply the separately reviewed migration in
-[Inventory lifecycle](docs/INVENTORY_LIFECYCLE.md).
+[Open Rackrelay](https://crosslisting-website-snowy.vercel.app) to create a listing. The browser workspace starts empty and works without an account. Use **Storage & imports** to download a backup with photos or restore it on another device.
 
-Then run the development server:
+## What works
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Add photos, save drafts, search inventory, prepare marketplace variations, copy listing fields, open the seller tools, download listing ZIPs, and track sales and removals.
+- Import unsold inventory from CSV. Eligible eBay, Depop and Poshmark accounts can use their official seller templates. File creation and seller-site navigation never publish a listing.
+- Existing account holders can import eligible local items as private cloud drafts. Local and account records remain independent. Public registration and automated provider operations are separate opt-ins.
+
+See [Seller workspace](docs/SELLER_WORKSPACE.md) for storage limits, account transfers, release settings and verification.
+
+## Stack and architecture
+
+Created with create-next-app. Next.js App Router, React, TypeScript, Tailwind CSS, and Supabase Auth, Postgres, and Storage. A master inventory item owns marketplace-specific listing rows. The application distinguishes seller declarations from provider-confirmed outcomes. The browser workspace uses IndexedDB. The private workspace uses ownership checks, row-level security, and private storage. Connector credentials stay server-side and encrypted.
+
+## Run locally
+
+```sh
+npm ci
+RACKRELAY_PORTFOLIO_ONLY=1 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). This local mode disables cloud access and needs no credentials. For private development, follow the [backend setup](docs/BACKEND_SETUP.md) and review the [release restrictions](docs/SELLER_WORKSPACE.md).
 
-The dashboard lives in `app/(workspace)/page.tsx`; the route group preserves its
-`/` URL while sharing an authenticated layout. Read `AGENTS.md` and relevant
-`docs/` before changing features. Run `npm test`, `npm run lint`, TypeScript
-validation, and a production build after meaningful changes.
+```sh
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
+See [public-launch configuration and seller acceptance](docs/PUBLIC_LAUNCH.md) for the account and import checks. See the [release report](docs/SELLER_WORKSPACE.md) for the browser and database checks, licensing, verification limits, and deployment steps. The [assisted listing guide](docs/MARKETPLACE_ASSISTED_LISTING.md) covers seller eligibility and template constraints.

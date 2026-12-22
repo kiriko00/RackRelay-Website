@@ -1,5 +1,37 @@
 # Crosslisting Roadmap
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
+## Assisted listing preparation — 2026-12-11
+
+Single-item and current-page bulk CSV preparation for verified eBay/Depop/eligible
+Poshmark workflows is implemented locally. This explicitly requested slice of
+bulk cross-listing uses seller-supplied official templates and private ordered
+photo exports. Live imports, actual account-template acceptance and inaccessible
+Facebook spreadsheet documentation remain verification gates. No remote migration
+or automatic external publishing was added. See `MARKETPLACE_ASSISTED_LISTING.md`.
+
+## Current final product experience milestone
+
+Public landing/privacy, an isolated interactive demo, refined workspace UI,
+optional onboarding, inventory search/filter/sort, manual-assisted publishing for
+all seven destinations, ordered-photo downloads and persistent manual removal
+confirmations are implemented in source. `PRODUCT_EXPERIENCE.md` is the current
+rollout/acceptance guide. The new migration is version controlled and unapplied
+remotely. Provider approval, deployed two-account acceptance and finalized
+operator/privacy information remain release gates. No customer adoption or live
+provider certification is claimed.
+
+## Current Stage 4/5 source milestone
+
+The user explicitly authorized the official integration layer in one milestone.
+Adapters, secure connections, publishing/update controls, manual destinations,
+order polling/webhooks and sale/delist processing now exist in source. Read
+`MARKETPLACE_INTEGRATIONS.md` for access gates, migration and acceptance work.
+Source/local checks do not satisfy provider approval/live deployment exit criteria.
+No remote migration, scheduled executor, payments or broad redesign was performed.
+Earlier deferred-adapter statements below record previous implementation stages.
+
 ## Roadmap principles
 
 - Stages describe sequence and scope, not committed calendar dates.

@@ -40,3 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 supabase/.temp/
+# Local design toolkit is installed separately via skills-lock.json
+/.agents/skills/design-taste-frontend/

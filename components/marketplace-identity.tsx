@@ -6,8 +6,8 @@ export function MarketplaceMark({ id, compact = false }: { id: MarketplaceKey; c
   const wordmark = "wordmark" in identity && identity.wordmark;
   const width = wordmark ? (compact ? 24 : 40) : (compact ? 16 : 24);
   const height = compact ? 16 : 24;
-  return <span style={{width,height}} className="inline-flex shrink-0 items-center justify-center" title={identity.logoKind === "fallback" ? `${identity.name}: temporary generic icon` : identity.name}>
-    <Image src={identity.logo} width={width} height={height} unoptimized alt="" className="max-h-full max-w-full object-contain" />
+  return <span style={{width,height}} className="relative inline-flex shrink-0 items-center justify-center" title={identity.logoKind === "fallback" ? `${identity.name}: temporary generic icon` : identity.name}>
+    <Image src={identity.logo} fill sizes={`${width}px`} unoptimized alt="" className="object-contain" />
   </span>;
 }
 

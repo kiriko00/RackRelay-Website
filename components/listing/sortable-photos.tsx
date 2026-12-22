@@ -50,7 +50,7 @@ export function SortablePhotos({ photos, reorder, remove }: SortablePhotosProps)
                 type="button"
                 aria-label={`Reorder ${photo.name}, position ${index + 1} of ${photos.length}`}
                 aria-describedby="photo-order-help"
-                className="grid size-9 shrink-0 touch-none cursor-grab place-items-center rounded text-muted-foreground hover:bg-surface-subtle active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-brand"
+                className="grid size-11 shrink-0 touch-none cursor-grab place-items-center rounded text-muted-foreground hover:bg-surface-subtle active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-brand"
                 onPointerDown={event => {
                   if (!event.isPrimary || event.button !== 0) return;
                   event.currentTarget.focus();
@@ -87,10 +87,10 @@ export function SortablePhotos({ photos, reorder, remove }: SortablePhotosProps)
             <div className="space-y-2 p-2.5">
               <p className="truncate text-xs text-muted-foreground" title={photo.name}>{photo.name}</p>
               <div className="flex gap-2">
-                <button type="button" disabled={index === 0} aria-label={`Move ${photo.name} earlier`} className="min-h-8 text-xs text-brand underline underline-offset-2 disabled:text-muted-foreground disabled:no-underline disabled:opacity-50" onClick={() => move(photo.id, photos[index - 1].id)}>Earlier</button>
-                <button type="button" disabled={index === photos.length - 1} aria-label={`Move ${photo.name} later`} className="min-h-8 text-xs text-brand underline underline-offset-2 disabled:text-muted-foreground disabled:no-underline disabled:opacity-50" onClick={() => move(photo.id, photos[index + 1].id)}>Later</button>
+                <button type="button" disabled={index === 0} aria-label={`Move ${photo.name} earlier`} className="min-h-11 text-xs text-brand underline underline-offset-2 disabled:text-muted-foreground disabled:no-underline disabled:opacity-50" onClick={() => move(photo.id, photos[index - 1].id)}>Earlier</button>
+                <button type="button" disabled={index === photos.length - 1} aria-label={`Move ${photo.name} later`} className="min-h-11 text-xs text-brand underline underline-offset-2 disabled:text-muted-foreground disabled:no-underline disabled:opacity-50" onClick={() => move(photo.id, photos[index + 1].id)}>Later</button>
               </div>
-              <button type="button" aria-label={`Remove ${photo.name}`} className="min-h-8 text-xs text-red-700 underline underline-offset-2" onClick={() => { remove(photo.id); setAnnouncement(`${photo.name} removed.${index === 0 && photos[1] ? ` ${photos[1].name} is now the preview photo.` : ""}`); }}>Remove</button>
+              <button type="button" aria-label={`Remove ${photo.name}`} className="min-h-11 text-xs text-red-700 underline underline-offset-2" onClick={() => { remove(photo.id); setAnnouncement(`${photo.name} removed.${index === 0 && photos[1] ? ` ${photos[1].name} is now the preview photo.` : ""}`); }}>Remove</button>
             </div>
           </li>
         ))}

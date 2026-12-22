@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { captchaSiteKey, publicSupportEmail } from "@/lib/release";
+import { LegalPage } from "@/components/public/legal-page";
+
+export const metadata: Metadata = {
+  title: "Privacy",
+  description: "How Rackrelay handles local inventory and private workspace information.",
+  alternates: { canonical: "/privacy" },
+  robots: { index: true, follow: true },
+};
+
+export default function PrivacyPage() {
+  return <LegalPage title="Privacy and data" contact={publicSupportEmail()} sections={[
+    ["Browser inventory", "On the home page, items, photos, listing variations, confirmations and sales stay in this browser’s site storage until you delete them or the browser clears them. Anyone with access to this browser profile can see them. Browser storage can be lost. Keep private backups and remove copies you no longer need. Template column preferences may also be saved locally."],
+    ["Sharing your data", "Copying sends the selected text to your clipboard. Downloads save files on your device. Choosing Share sends the selected files and listing text to the app you choose. Import to account copies the drafts you select, including their photos, to your signed-in Supabase account. Local and cloud inventories do not sync automatically."],
+    ["Legacy interactive demo", "The public demo stores sample inventory, photos you choose to add, edits, and simulated activity in this browser. Reset Demo restores the fictional inventory. Clearing site data removes the browser’s saved demo state. Use fictional information and non-sensitive photos."],
+    ["Hosting and third parties", "The public site is hosted on Vercel, which may process request information as part of hosting and security operations. The demo uses local assets and does not contact marketplace services. Following a marketplace link takes you to a third party under its own policies."],
+    ["Private accounts and inventory", "Supabase handles account email, password authentication, and session cookies. Supabase also stores inventory, edits, marketplace overrides, and sales. Inventory photos are stored privately and displayed through time-limited links. Onboarding preferences may be stored in the browser."],
+    ...(captchaSiteKey() ? [["Abuse protection", "Cloudflare Turnstile helps protect account forms. It receives browser and network information to evaluate requests."] as [string, string]] : []),
+    ["Marketplace information", "Private workspace users can record external listing URLs and their own publication or removal confirmations. When an authorized integration is enabled, credentials are encrypted server-side and requested provider operations may send listing data and photos to the applicable marketplace."],
+    ["Access, removal, and retention", "Private users can edit, archive, and delete individual inventory items. Removal tasks and photo cleanup may need to be resolved before an item can be deleted. Account-wide data requests are handled by the operator when a contact address is listed below."],
+  ]}/>;
+}

@@ -1,5 +1,21 @@
 # Create Listing workflow
 
+## Current shared form and interactive demo
+
+`PRODUCT_EXPERIENCE.md` supersedes historical demo-stage statements below. The
+real listing form saves private inventory through existing authenticated APIs.
+The public `/demo` reuses this form with an explicit browser-local save handler
+that returns before any real persistence request. Demo photos and all simulated
+provider outcomes remain isolated. Sample data, reset and workflow limitations
+are described in the experience guide; no real provider request is simulated by
+a runtime fallback in the production adapters.
+
+Current extension: Marketplace Review includes official connector field/access
+checks and listing-local configuration. Save still persists inventory only; use
+explicit Publish/Push update controls on item details for authorized calls. The
+historical internal Draft/Ready baseline below is not provider confirmation.
+See `MARKETPLACE_INTEGRATIONS.md` for current behavior and access limitations.
+
 The original six-step demo now saves real inventory for the signed-in user.
 This filename is retained for existing documentation links. See
 `BACKEND_SETUP.md` before enabling the backend deployment.

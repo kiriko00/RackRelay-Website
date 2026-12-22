@@ -1,5 +1,45 @@
 # Crosslisting Architecture
 
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+
+## Assisted exports — 2026-12-11
+
+`lib/assisted` adds centralized capability selection, bounded CSV parsing,
+explicit field mappings and read-only owner-authorized export services.
+`/inventory/export` accepts up to 24 selected items; `/api/inventory/export`
+independently rechecks session/ownership and current listing state. Product
+projection omits private inventory metadata and photo URLs. Private Storage
+downloads produce ordered local ZIPs without public hosting. No schema changes,
+provider mutations or demo backend were added. See `MARKETPLACE_ASSISTED_LISTING.md`
+for supported templates, limitations and acceptance requirements.
+
+## Current product experience extension
+
+See `PRODUCT_EXPERIENCE.md` for the current implementation and rollout. Public
+landing/privacy and `/demo/**` return before Supabase session creation in Proxy;
+real workspace routes retain both Proxy and server-side identity/ownership/RLS
+checks. The dashboard moved to `/dashboard`. Shared presentation components are
+used by real inventory and a separate browser-local demo reducer/store. Demo
+saves explicitly bypass the real persistence request; no demo API backend exists.
+
+Manual publication/removal declarations have three nullable listing columns and
+owner-scoped invoker RPCs in `20261222233859_manual_assisted_workflows.sql`.
+Provider references, status fences, verified actors and credential grants remain
+protected. Ordered photo export uses an authenticated owner-scoped download
+route, canonical path checks, a ZIP writer, a 50 MB archive cap and individual
+downloads. Onboarding preferences are nonsecret, browser-local and account-scoped.
+Historical future-only statements below are not the current feature boundary.
+
+## Current official integration extension
+
+The user explicitly advanced to official connector implementation. Read
+`MARKETPLACE_INTEGRATIONS.md`, which supersedes the historical deferred-adapter
+boundary below. It documents encrypted server-only connection storage and browser
+column grants, OAuth/PKCE/refresh, provider-specific adapters/transformers,
+publishing/update actions, manual destinations, operation fences and atomic
+sale/delisting processing. Existing inventory RLS/revision/deletion/photo cleanup
+is retained. No remote migration, real connection or live acceptance was performed.
+
 ## Purpose and status
 
 This document describes the domain boundaries and intended architecture.
