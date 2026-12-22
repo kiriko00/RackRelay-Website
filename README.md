@@ -14,7 +14,7 @@ Rackrelay is an inventory and listing workspace for fashion resellers. It keeps 
 
 ## Stack and architecture
 
-Next.js App Router, React, TypeScript, Tailwind CSS, and Supabase Auth, Postgres, and Storage. A master inventory item owns marketplace-specific listing rows. The application distinguishes seller declarations from provider-confirmed outcomes. The browser-local demo has a separate data store. The private workspace uses ownership checks, row-level security, and private storage. Connector credentials stay server-side and encrypted.
+Created with create-next-app. Next.js App Router, React, TypeScript, Tailwind CSS, and Supabase Auth, Postgres, and Storage. A master inventory item owns marketplace-specific listing rows. The application distinguishes seller declarations from provider-confirmed outcomes. The browser-local demo has a separate data store. The private workspace uses ownership checks, row-level security, and private storage. Connector credentials stay server-side and encrypted.
 
 ## Run locally
 
