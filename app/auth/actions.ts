@@ -48,12 +48,49 @@ export async function signIn(
     if (error)
       return {
         error:
-          "Check your email and password. If you just signed up, confirm the link in your inbox first.",
+          "Check your email and password. If you just signed up, enter your confirmation code first.",
       };
   } catch {
     return { error: "Sign in is temporarily unavailable. Please try again." };
   }
   redirect(safeNext(form.get("next")));
+}
+
+function emailCode(form: FormData) {
+  const email = emailAddress(form);
+  const token = String(form.get("code") ?? "").trim();
+  return email && /^[0-9]{8}$/.test(token) ? { email, token } : null;
+}
+
+export async function confirmSignup(
+  _previous: AuthState,
+  form: FormData,
+): Promise<AuthState> {
+  if (!registrationEnabled())
+    return { error: "Account creation is currently unavailable." };
+  if (form.get("intent") === "resend") return signUp(_previous, form);
+  const code = emailCode(form);
+  if (!code)
+    return {
+      error: "Enter your email address and the eight-digit confirmation code.",
+    };
+  const supabase = await createClient();
+  try {
+    const { data, error } = await supabase.auth.verifyOtp({
+      type: "signup",
+      ...code,
+    });
+    if (error || !data.user || !data.session)
+      return {
+        error:
+          "This code is incorrect or expired. Use the newest confirmation email.",
+      };
+  } catch {
+    return {
+      error: "Could not confirm your email right now. Please try again.",
+    };
+  }
+  redirect("/onboarding");
 }
 
 export async function signUp(
@@ -101,7 +138,7 @@ export async function signUp(
     }
     return {
       message:
-        "If your account needs confirmation, check your inbox for a new link.",
+        "If your account needs confirmation, check your inbox for a new code.",
     };
   }
   if (!email || password.length < 8 || password.length > 128)
@@ -139,7 +176,7 @@ export async function signUp(
   }
   return {
     message:
-      "Check your inbox for a confirmation link. If you already have an account, sign in.",
+      "Check your inbox for a confirmation code. If you already have an account, sign in.",
   };
 }
 
@@ -174,7 +211,7 @@ export async function requestPasswordReset(
   }
   return {
     message:
-      "If an account exists, you’ll receive a link to reset its password.",
+      "If an account exists, check your inbox for an eight-digit reset code.",
   };
 }
 
@@ -192,11 +229,16 @@ export async function resetPassword(
     password !== form.get("repeatPassword")
   )
     return { error: "Enter matching passwords of 8–128 characters." };
-  if (
-    typeof tokenHash !== "string" ||
-    !/^[A-Za-z0-9_-]{16,256}$/.test(tokenHash)
-  )
-    return { error: "This link is invalid. Request a new recovery email." };
+  // Accept the previous email template during the changeover as well.
+  const proof =
+    typeof tokenHash === "string" && /^[A-Za-z0-9_-]{16,256}$/.test(tokenHash)
+      ? { token_hash: tokenHash }
+      : emailCode(form);
+  if (!proof)
+    return {
+      error:
+        "Enter your email and the eight-digit code or request a new recovery email.",
+    };
   // Handle the recovery token in an isolated client. Redeeming it never
   // changes the browser's existing auth cookies, even if password update fails.
   const supabase = createSupabaseClient(
@@ -213,18 +255,19 @@ export async function resetPassword(
   try {
     const { data, error } = await supabase.auth.verifyOtp({
       type: "recovery",
-      token_hash: tokenHash,
+      ...proof,
     });
     if (error || !data.session || !data.user)
       return {
-        error: "This link is invalid or expired. Request a new recovery email.",
+        error:
+          "This code or link is invalid or expired. Request a new recovery email.",
       };
     const updated = await supabase.auth.updateUser({ password });
     await supabase.auth.signOut({ scope: updated.error ? "local" : "global" });
     if (updated.error)
       return {
         error:
-          "Could not update your password. Request a new link and choose a different password.",
+          "Could not update your password. Request a new code and choose a different password.",
       };
   } catch {
     return {
