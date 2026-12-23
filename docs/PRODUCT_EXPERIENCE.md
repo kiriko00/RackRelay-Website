@@ -1,6 +1,6 @@
 # Crosslisting product experience — December 2026 milestone
 
-> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status.
 
 The December 14 visual redesign is documented in `VISUAL_REDESIGN.md` and
 `DESIGN_SYSTEM.md`. It introduces an editorial fashion identity, compact shared

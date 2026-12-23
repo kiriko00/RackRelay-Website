@@ -1,6 +1,6 @@
 # Official marketplace integration layer
 
-> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status.
 
 ## Assisted file workflows — 2026-12-11
 

@@ -10,7 +10,7 @@ export function WorkspaceAccess({ portfolio = false }: { portfolio?: boolean }) 
         {portfolio ? "Account access is currently unavailable." : "New account creation is currently unavailable."} You can create listings and track real sales in this browser without an account.
       </p>
       <div className="flex flex-wrap gap-3">
-        <Link className="button button-primary" href="/">Open listing workspace</Link>
+        <Link className="button button-primary" href="/local">Open listing workspace</Link>
         {!portfolio && <Link className="button button-secondary" href="/sign-in">Sign in</Link>}
       </div>
       <div className="flex gap-5 text-sm"><Link href="/privacy" className="underline">Privacy</Link><Link href="/terms" className="underline">Terms</Link></div>

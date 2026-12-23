@@ -59,6 +59,7 @@ type Table<Row, Required extends keyof Row, Relationships = []> = {
 export type Database = {
   public: {
     Tables: {
+      privacy_requests: Table<{id:string;user_id:string;kind:"export"|"delete"|"question";details:string;created_at:string;status:"submitted"|"reviewing"|"closed";response:string|null}, "kind">;
       inventory_items: Table<InventoryItem, "user_id" | "title">;
       marketplace_listings: Table<MarketplaceListing, "item_id" | "marketplace", Relation<"marketplace_listings_item_id_fkey">>;
       item_photos: Table<ItemPhoto, "item_id" | "storage_path" | "sort_order", Relation<"item_photos_item_id_fkey">>;
