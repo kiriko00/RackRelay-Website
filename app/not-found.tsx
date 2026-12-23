@@ -7,7 +7,7 @@ export default function NotFound() {
       <Brand/>
       <h1 className="text-2xl font-semibold">Page unavailable</h1>
       <p className="text-muted-foreground">Check the address or return to your listing workspace.</p>
-      <Link className="button button-primary" href="/">Open listing workspace</Link>
+      <Link className="button button-primary" href="/local">Open listing workspace</Link>
     </main>
   );
 }

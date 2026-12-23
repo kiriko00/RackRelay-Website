@@ -19,7 +19,7 @@ export function LegalPage({ title, sections, contact }: { title: string; section
           <a className="text-sm text-brand underline" href={`mailto:${contact}`}>{contact}</a>
         </section>}
         <nav aria-label="Project links" className="flex flex-wrap gap-5 text-sm text-brand underline">
-          <Link href="/">Home</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
+          <Link href="/">Home</Link><Link href="/settings/privacy" prefetch={false}>Private data requests</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
         </nav>
       </main>
     </div>

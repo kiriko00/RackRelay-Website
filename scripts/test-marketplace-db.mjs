@@ -53,6 +53,17 @@ try {
   assert.equal((await db.query("select count(*)::int n from public.item_photos where item_id=$1",[legacy])).rows[0].n,1);
   const backfilled=(await db.query("select manual_published_at,manual_listing_url,external_state from public.marketplace_listings where item_id=$1",[legacyManual])).rows[0];
   assert(backfilled.manual_published_at);assert.equal(backfilled.manual_listing_url,"https://poshmark.com/listing/legacy-test");assert.equal(backfilled.external_state,"manually_confirmed_live");
+  await asUser(owner);
+  await db.query("insert into public.privacy_requests (kind,details) values ('export','Test')");
+  await assert.rejects(db.query("insert into public.privacy_requests(kind) values ('export')"),/duplicate key/);
+  await assert.rejects(db.query("insert into public.privacy_requests(kind,user_id) values ('delete',$1)",[other]),/permission denied/);
+  await assert.rejects(db.query("update public.privacy_requests set status='closed'"),/permission denied/);
+  await asUser(other);
+  assert.equal((await db.query("select * from public.privacy_requests")).rows.length,0);
+  await db.exec("reset role;set role anon;");
+  await assert.rejects(db.query("select * from public.privacy_requests"),/permission denied/);
+  await db.exec("reset role;");
+  console.log("Privacy request access and duplicate controls passed.");
   console.log(`${files.length} migrations applied to isolated PostgreSQL only.`);
   await asUser(owner);
   await db.query("select public.create_inventory_item($1,$2,$3,$4)",[item,{title:"Jacket",quantity:1,default_price:85},[{marketplace:"ebay",status:"ready",missing_fields:[],marketplace_specifics:{}},{marketplace:"etsy",status:"ready",missing_fields:[],marketplace_specifics:{}}],[]]);

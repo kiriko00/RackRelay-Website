@@ -182,7 +182,7 @@ export function Workspace({ accounts }: { accounts: boolean }) {
       </a>
       <header>
         <div className="rr-width rr-nav">
-          <Brand href="#new" />
+          <Brand />
           <nav aria-label="Workspace">
             <a
               href="#new"

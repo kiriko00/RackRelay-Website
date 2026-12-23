@@ -72,7 +72,7 @@ export function AccountImport({
       <Link
         className="button button-secondary"
         prefetch={false}
-        href="/#inventory"
+        href="/local#inventory"
       >
         Browser inventory
       </Link>

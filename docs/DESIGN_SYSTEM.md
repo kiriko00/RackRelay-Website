@@ -1,6 +1,6 @@
 # Rackrelay Design System
 
-> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled. The active palette uses deep green, white and sage, with DM Sans for controls and Instrument Serif for the listing banner.
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status. The active palette uses deep green, white and sage, with DM Sans for controls and Instrument Serif for the listing banner.
 
 ## Design direction
 

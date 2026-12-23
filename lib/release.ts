@@ -21,4 +21,5 @@ export function captchaSiteKey() {
 
 export const recoveryEnabled = () => Boolean(captchaSiteKey() && siteOrigin());
 export const registrationEnabled = () =>
-  process.env.RACKRELAY_ENABLE_REGISTRATION === "1" && recoveryEnabled() && Boolean(publicSupportEmail());
+  process.env.RACKRELAY_ENABLE_REGISTRATION === "1" && recoveryEnabled() &&
+  (process.env.RACKRELAY_PRIVATE_REQUESTS === "1" || Boolean(publicSupportEmail()));

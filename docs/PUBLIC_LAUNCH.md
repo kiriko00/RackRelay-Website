@@ -1,12 +1,12 @@
 # Rackrelay public launch
 
-> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The home page handles real browser inventory. Existing cloud accounts can sign in. The seven migrations are applied. Public registration and automated posting remain disabled.
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status.
 
 ## Release status
 
-The public homepage and optional interactive demo can ship with account access off. Keep public registration closed until the two-account staging check, email delivery, abuse protection, and privacy request process have passed. Marketplace API approvals are independent of inventory, manual listing preparation, and exports. No new database migrations are included here.
+The public homepage and optional interactive demo can ship with account access off. Keep public registration closed until the two-account staging check, email delivery, abuse protection, and privacy request process have passed. Marketplace API approvals are independent of inventory, manual listing preparation, and exports. The private request form requires the eighth migration.
 
-## Design and verification
+## Historical design and verification
 
 The earlier homepage stacked a headline, sample panel and workflow section. The redesign keeps a photographic workwear frame alongside the master item and its destination editor. Selecting a destination switches the editable price and description while the master item stays in view. Phones place the photo and controls in normal scroll order. The photographic hierarchy and pacing draw on the rendered Nothing reference. [Nothing US](https://us.nothing.tech/)
 
@@ -23,7 +23,7 @@ The earlier homepage stacked a headline, sample panel and workflow section. The 
 | --- | --- |
 | `RACKRELAY_PORTFOLIO_ONLY=1` | Homepage, legal pages and isolated demo remain public. Real account access, protected workspace routes and write APIs are unavailable. |
 | `RACKRELAY_PORTFOLIO_ONLY=0` with registration unset | Existing accounts can sign in. The inventory workspace and manual workflows run without marketplace credentials. |
-| `RACKRELAY_ENABLE_REGISTRATION=1` | Signup opens only with account access on, a valid `NEXT_PUBLIC_SITE_URL`, a Turnstile site key and a syntactically valid privacy contact. Supabase dashboard settings must also permit email signup. |
+| `RACKRELAY_ENABLE_REGISTRATION=1` | Signup opens only with account access on, a valid `NEXT_PUBLIC_SITE_URL`, a Turnstile site key and a monitored private request form or valid public privacy contact. Supabase dashboard settings must also permit email signup. |
 | `RACKRELAY_APPROVED_PROVIDERS` unset | Provider API operations remain disabled. Manual preparation and eligible template downloads remain available to signed-in users. |
 
 ## Marketplace acceptance
@@ -52,7 +52,7 @@ All seven destinations use official domains. No documented seller URL contract f
 1. Use an isolated Supabase staging project with existing version-controlled migrations. Keep the Data API and private photo policies verified. Follow the [backend setup](BACKEND_SETUP.md). Set **Authentication → URL Configuration** to the matching HTTPS origin and allow exact callback, confirmation, and reset URLs. Enable email verification, configure and verify custom SMTP delivery, set production-appropriate Auth rate limits, and enable Cloudflare Turnstile in Supabase Auth with the matching secret. Configure Turnstile with the approved hostnames. Enforce abuse controls for auth routes at the host where available. [CAPTCHA](https://supabase.com/docs/guides/auth/auth-captcha) · [Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
 2. Set the Supabase **Confirm signup** link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/onboarding`. Set **Reset password** to `{{ .SiteURL }}/reset-password?token_hash={{ .TokenHash }}`. Preview deployments using a different Supabase project need that project's matching Site URL and templates. Redact token-bearing URLs in any external request logging. [Email template guide](https://supabase.com/docs/guides/auth/auth-email-templates)
 3. In staging, set the variables below with the staging host and staging Supabase keys. Create two isolated accounts. Confirm email, sign in/out, reset the password and check an expired/reset-used link. Create, edit and reload inventory with ordered photos and overrides. Use signed-in account B to confirm it cannot open account A’s item, photo, export or sale. From A, prepare and inspect a CSV and ZIP, record two genuine seller declarations in the isolated workspace, record a sale, reload and complete its pending removal. This is separate from the earlier PostgreSQL policy tests.
-4. Set a monitored data-request inbox and test it before enabling public signup. The operator must verify account ownership independently, return only that account’s data via a secure channel, and document retention and deletion timing. Deletion must cover Storage objects, remaining provider authorization if configured, owned rows and the auth identity. Establish who owns and processes requests and update the privacy notice with actual service details as needed.
+4. Monitor the private data request queue in Supabase and test the form under Settings before enabling public signup. The operator must verify account ownership independently, return only that account’s data via a secure channel, and document retention and deletion timing. Deletion must cover Storage objects, remaining provider authorization if configured, owned rows and the auth identity. Establish who owns and processes requests and update the privacy notice with actual service details as needed.
 5. In Vercel set these Production variables after staging passes. Keep previews demo-only unless they point to an isolated approved backend.
 
    ```dotenv
@@ -62,7 +62,7 @@ All seven destinations use official domains. No documented seller URL contract f
    NEXT_PUBLIC_SUPABASE_URL=<production project URL>
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<production publishable key>
    NEXT_PUBLIC_TURNSTILE_SITE_KEY=<approved public site key>
-   RACKRELAY_PRIVACY_EMAIL=<monitored privacy email>
+   RACKRELAY_PRIVATE_REQUESTS=1
    ```
 
    Leave `RACKRELAY_APPROVED_PROVIDERS` unset. Push the release branch, smoke-test the Vercel Preview, and merge to the configured production branch to deploy. Check signup, email delivery, existing sign-in, and signed-out access on the final URL. Until staging passes, use `RACKRELAY_PORTFOLIO_ONLY=1` and leave registration and provider approvals unset.

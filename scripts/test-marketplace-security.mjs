@@ -181,6 +181,12 @@ await check("signup and recovery fail closed until configured independently of m
   delete process.env.RACKRELAY_PRIVACY_EMAIL;
   assert.equal(release.recoveryEnabled(), true);
   assert.equal(release.registrationEnabled(), false);
+  process.env.RACKRELAY_PRIVATE_REQUESTS = "1";
+  assert.equal(release.registrationEnabled(), true);
+  delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  assert.equal(release.registrationEnabled(), false);
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "TEST_SITE_KEY";
+  delete process.env.RACKRELAY_PRIVATE_REQUESTS;
   process.env.RACKRELAY_PRIVACY_EMAIL = "privacy@example.test";
   delete process.env.RACKRELAY_APPROVED_PROVIDERS;
   assert.equal(release.registrationEnabled(), true);
@@ -190,6 +196,52 @@ await check("signup and recovery fail closed until configured independently of m
   delete process.env.RACKRELAY_PORTFOLIO_ONLY;
   process.env.NEXT_PUBLIC_SITE_URL = "http://rackrelay.example.test";
   assert.equal(release.registrationEnabled(), false);
+});
+
+await check("registration and resend require verification and never accept an instant session", async () => {
+  process.env.NEXT_PUBLIC_SITE_URL = "https://rackrelay.example.test";
+  process.env.RACKRELAY_ENABLE_REGISTRATION = "1";
+  process.env.RACKRELAY_PRIVATE_REQUESTS = "1";
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = "TEST_SITE_KEY";
+  delete process.env.RACKRELAY_PRIVACY_EMAIL;
+  let instant = false;
+  const calls = [];
+  const client = { auth: {
+    signUp: async ({options}) => {
+      calls.push(["create", options.captchaToken, options.emailRedirectTo]);
+      return { data: {session: instant ? {} : null}, error: null };
+    },
+    signOut: async ({scope}) => calls.push(["logout",scope]),
+    resend: async ({type, options}) => {
+      calls.push([type, options.captchaToken, options.emailRedirectTo]);
+      return { error: null };
+    },
+  }};
+  const load = fixture({
+    "next/navigation": {},
+    "lib/supabase/server": {createClient: async () => client},
+    "@supabase/supabase-js": {},
+  });
+  const { signUp } = load("app/auth/actions");
+  const form = new FormData();
+  form.set("email", "test@example.test");
+  form.set("password", "fixture-password");
+  assert.ok((await signUp({}, form)).error);
+  form.set("captchaToken", "challenge");
+  process.env.RACKRELAY_ENABLE_REGISTRATION = "0";
+  assert.ok((await signUp({}, form)).error);
+  assert.deepEqual(calls, []);
+  process.env.RACKRELAY_ENABLE_REGISTRATION = "1";
+  assert.ok((await signUp({}, form)).message);
+  instant = true;
+  assert.ok((await signUp({}, form)).error);
+  form.delete("password");
+  form.set("intent", "resend");
+  assert.ok((await signUp({}, form)).message);
+  form.delete("captchaToken");
+  assert.ok((await signUp({}, form)).error);
+  const destination = "https://rackrelay.example.test/auth/callback?next=/onboarding";
+  assert.deepEqual(calls, [["create","challenge",destination],["create","challenge",destination],["logout","local"],["signup","challenge",destination]]);
 });
 
 await check("password recovery requires verified recovery identity before updating any account", async () => {
