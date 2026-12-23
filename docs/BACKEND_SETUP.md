@@ -85,11 +85,11 @@ later switching back to CLI deployment. These are user-run commands only.
   `http://localhost:3000`. Use the real HTTPS origin for deployment.
 - Allow the corresponding `/auth/callback` and `/auth/confirm` URLs as redirect
   destinations for development/deployment. Avoid broad production wildcards.
-- In the Confirm signup email template, use the server-compatible link:
-  `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/`.
-  The app also supports the default PKCE exchange at `/auth/callback`; that flow
-  requires the browser that initiated signup. Token-hash confirmation supports
-  opening the email on another device.
+- Configure eight-digit codes and use the confirmation and recovery HTML
+  templates in `supabase/templates`. These use Supabase's `{{ .Token }}`.
+  Open `/sign-up?verify=1` or `/reset-password` to enter a code on a
+  different device. The older callback and token-hash routes remain available
+  for existing links during the transition.
 - Configure reliable SMTP for real testers/production. Supabase's built-in email
   service has recipient and rate restrictions; check provider logs if needed.
 - Retain `NEXT_PUBLIC_SUPABASE_URL` and
@@ -159,7 +159,7 @@ or existing database data supplies those states.
 ## Acceptance checks after applying migrations
 
 1. Use two test accounts you control. Confirm email, sign in, refresh, sign out,
-   and check protected redirects. Test invalid credentials and confirmation links.
+   and check protected redirects. Test invalid credentials, expired codes and replayed codes.
 2. As A, save a title-only draft. Verify Inventory, Drafts, details, and dashboard
    after reload. Save an item with photos reordered and independent overrides;
    leave one destination incomplete and verify independent Draft/Ready states.

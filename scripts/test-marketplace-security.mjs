@@ -244,6 +244,36 @@ await check("registration and resend require verification and never accept an in
   assert.deepEqual(calls, [["create","challenge",destination],["create","challenge",destination],["logout","local"],["signup","challenge",destination]]);
 });
 
+await check("confirmation accepts only an eight-digit signup proof when registration is open", async () => {
+  let accepted = false;
+  const calls = [];
+  const load = fixture({
+    "next/navigation": {redirect: path => {throw new Error(path);}},
+    "lib/supabase/server": {createClient: async () => ({auth: {
+      verifyOtp: async input => {
+        calls.push(input);
+        return accepted ? {data:{user:{id:"seller"},session:{}}} : {data:{},error:{}};
+      },
+    }})},
+    "@supabase/supabase-js": {},
+  });
+  const {confirmSignup} = load("app/auth/actions");
+  const form = new FormData();
+  form.set("email", "owner@example.test");
+  form.set("type", "recovery");
+  form.set("code", "123456");
+  assert.ok((await confirmSignup({}, form)).error);
+  form.set("code","01234567");
+  process.env.RACKRELAY_ENABLE_REGISTRATION = "0";
+  assert.ok((await confirmSignup({}, form)).error);
+  assert.deepEqual(calls,[]);
+  process.env.RACKRELAY_ENABLE_REGISTRATION = "1";
+  assert.ok((await confirmSignup({}, form)).error);
+  assert.deepEqual(calls,[{email:"owner@example.test",type:"signup",token:"01234567"}]);
+  accepted = true;
+  await assert.rejects(confirmSignup({},form),/onboarding/);
+});
+
 await check("password recovery requires verified recovery identity before updating any account", async () => {
   process.env.NEXT_PUBLIC_SITE_URL = "https://rackrelay.example.test";
   let verified = false;
@@ -274,6 +304,16 @@ await check("password recovery requires verified recovery identity before updati
   verified = true;
   await assert.rejects(resetPassword({}, form), /sign-in\?password=updated/);
   assert.deepEqual(calls, ["recovery", "recovery", "updated", "global"]);
+  calls.length = 0;
+  form.delete("tokenHash");
+  form.set("email","test@example.test");
+  form.set("code","123");
+  assert.ok((await resetPassword({},form)).error);
+  assert.deepEqual(calls,[]);
+  form.set("type","signup");
+  form.set("code","01234567");
+  await assert.rejects(resetPassword({},form),/sign-in\?password=updated/);
+  assert.deepEqual(calls,["recovery","updated","global"]);
 });
 
 console.log(`${checks} server security scenarios passed; zero live network requests.`);
