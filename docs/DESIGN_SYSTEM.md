@@ -1,6 +1,6 @@
 # Rackrelay Design System
 
-> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status. The active palette uses deep green, white and sage, with DM Sans for controls and Instrument Serif for the listing banner.
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status. The workspace uses deep green, white and sage. The public homepage pairs a full-width product photo with Instrument Serif headlines, DM Sans controls and a citrus price tag that switches marketplaces. Keep the controls available on touch and keyboard. Reduced motion turns off the pinned scroll and photo movement.
 
 ## Design direction
 

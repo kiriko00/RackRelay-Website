@@ -33,8 +33,9 @@ rules above intact.
 - Rackrelay is the public product name. Use `lib/brand.ts` for product-facing
   names and preserve existing repository, storage, database, and callback IDs.
 - Read `docs/SELLER_WORKSPACE.md` for the current product boundary. Production
-  supports browser inventory and existing accounts. Keep preview cloud access off.
-  Public registration and each provider require separate server-side opt-ins.
+  supports local inventory and verified email signup. Keep preview cloud access off.
+  Keep registration and marketplace access on separate server-side switches.
+  Preserve email confirmation, recovery codes and Turnstile on production.
 
 - Read `docs/PRODUCT_EXPERIENCE.md` for the current public/workspace/demo
   experience. `/` and `/privacy` are public; `/demo/**` redirects home in production and remains

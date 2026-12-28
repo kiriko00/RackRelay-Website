@@ -1,20 +1,31 @@
 # Rackrelay
 
-Rackrelay is an inventory and listing workspace for fashion resellers. It keeps the record for one physical item together even when a seller prepares different titles, descriptions, and prices for multiple marketplaces.
+I built Rackrelay to solve a problem that comes up when you list the same item on multiple marketplaces. If a jacket sells on eBay, you still have to remember where else you listed it and take those listings down.
 
-[Open Rackrelay](https://crosslisting-website-snowy.vercel.app) to create a listing. The browser workspace starts empty and works without an account. Use **Storage & imports** to download a backup with photos or restore it on another device.
+[Open Rackrelay](https://crosslisting-website-snowy.vercel.app) · [Create an account](https://crosslisting-website-snowy.vercel.app/sign-up) · [Use it without an account](https://crosslisting-website-snowy.vercel.app/local)
 
-## What works
+[![The Rackrelay homepage showing a denim jacket with an $86 eBay price tag](docs/screenshots/rackrelay.jpg)](https://crosslisting-website-snowy.vercel.app)
 
-- Add photos, save drafts, search inventory, prepare marketplace variations, copy listing fields, open the seller tools, download listing ZIPs, and track sales and removals.
-- Import unsold inventory from CSV. Eligible eBay, Depop and Poshmark accounts can use their official seller templates. File creation and seller-site navigation never publish a listing.
-- Existing account holders can import eligible local items as private cloud drafts. Local and account records remain independent. Public registration and automated provider operations are separate opt-ins.
+## How it works
 
-See [Seller workspace](docs/SELLER_WORKSPACE.md) for storage limits, account transfers, release settings and verification.
+1. Add an item with its photos, measurements, condition and asking price.
+2. Choose where you want to list it. You can ask $86 on eBay and $95 on Depop without changing the original price.
+3. Copy the details and download the photos. Once you post the listing on the marketplace, save the link in Rackrelay.
+4. When the item sells, record the sale. Rackrelay shows you which listings are still up so you can take them down and confirm each removal.
 
-## Stack and architecture
+I added support for preparing listings for eBay, Depop, Vinted, Poshmark, Etsy, Grailed and Facebook Marketplace. Eligible sellers can also use their own eBay, Depop or Poshmark templates for bulk uploads. Publishing and removal are manual.
 
-Created with create-next-app. Next.js App Router, React, TypeScript, Tailwind CSS, and Supabase Auth, Postgres, and Storage. A master inventory item owns marketplace-specific listing rows. The application distinguishes seller declarations from provider-confirmed outcomes. The browser workspace uses IndexedDB. The private workspace uses ownership checks, row-level security, and private storage. Connector credentials stay server-side and encrypted.
+## Where your inventory is saved
+
+Create an account and enter the eight-digit code sent to your email. You can then access your inventory and photos from any device.
+
+You can also keep everything in one browser without signing up. Download a backup under **Storage & imports** before clearing your browser data. If you decide to create an account later, use **Inventory → Import from browser** on that device. This copies eligible drafts once. Future edits stay in the workspace where you made them.
+
+## How I built it
+
+I started with create-next-app and used the Next.js App Router, React, TypeScript and Tailwind CSS. The main decision was to keep the physical item separate from the listings. A sale belongs to the item, while each listing has its own title, description, price and status.
+
+I used Supabase Auth, Postgres and private Storage for accounts, inventory and photos. The server checks ownership, and row-level security limits what each account can access. The browser workspace uses IndexedDB. Brevo delivers confirmation and reset codes, and Cloudflare Turnstile protects account forms.
 
 ## Run locally
 
@@ -23,7 +34,7 @@ npm ci
 RACKRELAY_PORTFOLIO_ONLY=1 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). This local mode disables cloud access and needs no credentials. For private development, follow the [backend setup](docs/BACKEND_SETUP.md) and review the [release restrictions](docs/SELLER_WORKSPACE.md).
+Open [localhost:3000](http://localhost:3000). This runs the browser workspace without credentials. To work on accounts, follow the [backend setup](docs/BACKEND_SETUP.md) and [registration guide](docs/PUBLIC_LAUNCH.md).
 
 ```sh
 npm run lint
@@ -32,4 +43,4 @@ npm test
 npm run build
 ```
 
-See [public-launch configuration and seller acceptance](docs/PUBLIC_LAUNCH.md) for the account and import checks. See the [release report](docs/SELLER_WORKSPACE.md) for the browser and database checks, licensing, verification limits, and deployment steps. The [assisted listing guide](docs/MARKETPLACE_ASSISTED_LISTING.md) covers seller eligibility and template constraints.
+The [seller workspace guide](docs/SELLER_WORKSPACE.md) covers data transfers and the two-account tests. The [listing guide](docs/MARKETPLACE_ASSISTED_LISTING.md) explains seller templates and eligibility. [Photo credits](public/demo/README.md)

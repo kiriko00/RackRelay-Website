@@ -1,6 +1,8 @@
 # Rackrelay seller workspace
 
-The homepage at `/` explains listing preparation with a seven-market guide and desktop and mobile captures of the editor. The browser editor is at `/local`. Existing bookmarks such as `/#new` and `/#inventory` reopen that editor on the same origin. It uses a separate IndexedDB database named `rackrelay-seller` with no example inventory or simulated actions. The horizontal navigation keeps the editor, inventory, listings and sales within reach. A green and white workspace, a sage photographic banner, local fonts and compact ruled lists distinguish actions from data. The banner is generated editorial artwork, never listing content.
+The homepage lets you try five sample items. Scroll the rack on desktop, swipe a photo or use the arrow buttons. The tag switches marketplaces. Each price you edit stays with that item and marketplace until you reload. The examples never enter your inventory.
+
+The browser editor lives at `/local`. Older bookmarks such as `/#new` and `/#inventory` still open it. It uses a separate IndexedDB database named `rackrelay-seller`.
 
 ## Selling without API access
 
@@ -14,7 +16,7 @@ The homepage at `/` explains listing preparation with a seven-market guide and d
 - Local records are specific to the site origin and browser profile. Browser data can be cleared or evicted and anyone using the same profile can see it. Writes use per-item revisions and a single IndexedDB transaction. A conflicting tab must reload.
 - Use Storage & imports for backups. Keep all JSON parts private. Restore skips existing IDs. CSV import creates unsold drafts and supports up to 500 rows per batch. CSV exports are spreadsheet-safe reports, not full backups.
 - Signed-in users may copy an unlisted USD item from this browser through Inventory → Import from browser. The existing authenticated save path rechecks the account, validates the payload and uses a stable item ID for retries. Sales, confirmations and private browser storage locations are excluded. The resulting draft is independent. Choose one workspace for ongoing edits. Large upload batches are resized before transfer.
-- The account workspace still uses Supabase Auth, RLS, server-side ownership checks and private Storage. Production allows existing accounts. Previews retain the portfolio gate. Legacy demo links return to the homepage in production, and simulation data is never imported.
+- The account workspace still uses Supabase Auth, RLS, server-side ownership checks and private Storage. New sellers can register in production and use their verified account across devices. Previews retain the portfolio gate. Legacy demo links return to the homepage in production, and simulation data is never imported.
 
 ## Release boundaries
 
@@ -22,4 +24,10 @@ The seventh migration was applied with owner approval after isolated PostgreSQL 
 
 The eighth migration, `20261223001355_privacy_requests.sql`, is applied. Under Settings → Private data requests, authenticated sellers can ask a question or request an export or deletion. The operator monitors `public.privacy_requests` in the Supabase Table Editor, verifies ownership, marks the request reviewing, responds through the response field and closes it after handling it. Never put credentials or download links in replies. A request alone cannot delete data. Sellers can read their own requests and submit one open request per type. They cannot set or edit the owner, response or status.
 
-Public signup remains closed until outbound email and production challenges are active. Supabase requires verified email and passwords of at least eight characters. Configure the confirmation and recovery templates, approved URLs and Turnstile as described in [public launch](PUBLIC_LAUNCH.md). Use `RACKRELAY_PRIVATE_REQUESTS=1` for the monitored form. A separate opt-in controls signup. The browser workspace works with registration closed. Keep public registration closed until the email, CAPTCHA, privacy contact and two-account acceptance steps in [public launch](PUBLIC_LAUNCH.md) are complete. Provider approval, credentials and live seller tests are still separate requirements. No seller credentials are required to prepare or download a listing.
+## Accounts and verification
+
+Production signup requires email verification and a password of at least eight characters. Brevo sends an eight-digit code that expires after 15 minutes. Cloudflare Turnstile protects the account forms. The private request form stays available under Settings. See the [launch guide](PUBLIC_LAUNCH.md) for the configuration. Automated marketplace operations are disabled.
+
+I tested registration with two temporary sellers. Both received their own confirmation emails and reached onboarding. I reset one password by email and signed back in. I used separate test sessions for the inventory checks and confirmed an edit appeared in a second browser signed in with the new password.
+
+I checked photo access, price overrides, exports, stale edits and cross-account access. Retrying the same sale created one record and two removal tasks. Both cleared after manual confirmation. I removed the test items, photos and accounts. The marketplace links were test records. Nothing was posted to an external marketplace.
