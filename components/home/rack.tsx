@@ -14,39 +14,36 @@ import { channels, type Channel } from "@/lib/desk/item";
 
 const pieces = [
   {
-    photo: "denim-jacket",
-    name: "Indigo denim jacket",
-    detail: "Corduroy collar · M",
-    price: 86,
-    title: "Contrast collar denim jacket",
-  },
-  {
-    photo: "leather-bag",
-    name: "Woven leather bag",
+    photo: "bag",
+    noun: "bag",
+    name: "Suede shoulder bag",
     detail: "Cognac · One size",
-    price: 120,
-    title: "Cognac woven shoulder bag",
+    price: 115,
+    title: "Brown suede crescent bag",
   },
   {
-    photo: "black-knit",
-    name: "Wool crewneck",
-    detail: "Midnight · L",
-    price: 54,
-    title: "Dark navy wool sweater",
+    photo: "knit",
+    noun: "sweater",
+    name: "Cable knit sweater",
+    detail: "Ivory · S",
+    price: 64,
+    title: "Cream fisherman sweater",
   },
   {
-    photo: "sneakers",
-    name: "High-top sneakers",
-    detail: "White and red · US 9",
-    price: 70,
-    title: "Red and white high tops",
+    photo: "denim",
+    noun: "jacket",
+    name: "Denim trucker jacket",
+    detail: "Light wash · L",
+    price: 86,
+    title: "Faded blue denim jacket",
   },
   {
-    photo: "necklace",
-    name: "Layered necklaces",
-    detail: "Gold tone · 18 in",
-    price: 38,
-    title: "Gold tone chain set",
+    photo: "field",
+    noun: "jacket",
+    name: "Waxed field jacket",
+    detail: "Olive · XL",
+    price: 180,
+    title: "Olive canvas coat with corduroy collar",
   },
 ];
 const wrap = (i: number) =>
@@ -73,8 +70,7 @@ export function Rack({
   const price =
     prices[slot] ?? String(piece.price + (market === "depop" ? 9 : 0));
 
-  // Scroll advances the rail by relative steps. Manual selections keep working
-  // at any point, including after the stage has unpinned.
+  // Manual selections keep the same item in view when the seller scrolls to pricing.
   useEffect(() => {
     const root = stage.current!;
     const reel = rail.current!;
@@ -92,14 +88,12 @@ export function Rack({
       step = next;
       // Keep a chosen piece for the editor. Jumping straight to an anchor
       // should also keep the piece the seller was looking at.
-      if (delta && !manual.current && progress > 0 && progress < 1)
+      if (delta && !manual.current && (progress < 1 || -rect.top <= travel + 1))
         setIndex(next);
-      if (progress === 0 && delta && !manual.current) setIndex(0);
       reel.style.setProperty(
         "--drift",
-        (manual.current ? 0 : next - position) * 8 + "%",
+        (manual.current ? 0 : next - position) * 1.4 + "%",
       );
-      reel.style.setProperty("--travel", String(progress));
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -126,13 +120,13 @@ export function Rack({
     if (drag.current !== null) {
       el.style.setProperty(
         "--pull",
-        Math.max(-100, Math.min(100, e.clientX - drag.current)) + "px",
+        Math.max(-22, Math.min(22, (e.clientX - drag.current) / 4)) + "px",
       );
     } else if (e.pointerType === "mouse") {
       const box = el.getBoundingClientRect();
       el.style.setProperty(
-        "--lean",
-        ((e.clientX - box.left) / box.width - 0.5) * 5 + "deg",
+        "--pan",
+        ((e.clientX - box.left) / box.width - 0.5) * -22 + "px",
       );
       el.style.setProperty(
         "--lift",
@@ -147,7 +141,7 @@ export function Rack({
     }
     drag.current = null;
     e.currentTarget.style.removeProperty("--pull");
-    e.currentTarget.style.removeProperty("--lean");
+    e.currentTarget.style.removeProperty("--pan");
     e.currentTarget.style.removeProperty("--lift");
   }
   return (
@@ -167,20 +161,22 @@ export function Rack({
             }}
           >
             <div className="rack-intro">
+              <span className="rack-label">Inventory for resellers</span>
               <h1>
-                One item.
+                Where else{" "}
                 <br />
-                Seven <em>markets.</em>
+                did I list this?
               </h1>
               <p>
-                Manage your resale inventory in one place. Set a price for each
-                marketplace and see what to take down after a sale.
+                Save your listing links with each item in Rackrelay. When your{" "}
+                {piece.noun} sells on Depop, you’ll know if you still need to
+                take it off eBay.
               </p>
               <div className="home-actions">
                 {action}
                 {signup ? (
                   <Link href="/local" prefetch={false}>
-                    Use this browser
+                    Try without an account
                   </Link>
                 ) : (
                   <a href="#workflow">How it works</a>
@@ -207,16 +203,20 @@ export function Rack({
                 if (drag.current === null) release(e);
               }}
             >
-              <div className="rack-image" key={piece.photo}>
-                <Image
-                  src={`/demo/${piece.photo}.jpg`}
-                  fill
-                  unoptimized
-                  preload={index === 0}
-                  loading={index === 0 ? undefined : "eager"}
-                  alt={piece.name}
-                  draggable={false}
-                />
+              <div className="rack-image">
+                {pieces.map((item, i) => (
+                  <Image
+                    key={item.photo}
+                    src={`/demo/${item.photo}.jpg`}
+                    fill
+                    unoptimized
+                    preload={i === 0}
+                    loading={i === 0 ? undefined : "eager"}
+                    alt={i === index ? item.name : ""}
+                    data-active={i === index}
+                    draggable={false}
+                  />
+                ))}
               </div>
               <button
                 type="button"
@@ -228,36 +228,40 @@ export function Rack({
                     channels[(channels.indexOf(market) + 1) % channels.length],
                   );
                 }}
-                aria-label={`${marketName(market)}, ${price || "no"} dollars. Show next marketplace`}
               >
-                <svg
-                  className="tag-string"
-                  viewBox="0 0 100 100"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M2 2C47 6 86 26 97 99C73 42 17 31 2 2Z"
-                    stroke="currentColor"
-                    strokeWidth="1.2"
-                  />
-                </svg>
+                <span className="tag-dot" aria-hidden="true" />
                 <span className="tag-paper">
+                  <strong>{piece.name}</strong>
                   <span className="tag-market" aria-live="polite">
-                    {market === "facebook_marketplace"
-                      ? "Facebook"
-                      : marketName(market)}{" "}
-                    <span aria-hidden="true">⇄</span>
+                    {marketName(market)} <b>{price ? "$" + price : "—"}</b>
                   </span>
-                  <strong>{price ? "$" + price : "—"}</strong>
-                  <span className="tag-code" />
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    stroke="currentColor"
+                    strokeWidth="1.65"
+                    fill="none"
+                  >
+                    <path d="M3 8h17l-5-5M21 16H4l5 5" />
+                  </svg>
                 </span>
+                <span className="sr-only">Show next marketplace</span>
               </button>
             </div>
             <div className="rack-controls">
-              <a href="#workflow" className="rack-down">
-                <span aria-hidden="true">↓</span> How it works
-              </a>
+              <div className="rack-caption">
+                <span
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className="rack-label"
+                >
+                  Sample inventory &nbsp; {String(index + 1).padStart(2, "0")} /{" "}
+                  {String(pieces.length).padStart(2, "0")}
+                  <span className="sr-only"> {piece.name}</span>
+                </span>
+              </div>
               <div
                 className="rack-thumbs"
                 role="group"
@@ -282,33 +286,27 @@ export function Rack({
                   </button>
                 ))}
               </div>
-              <div className="rack-caption">
-                <div aria-live="polite" aria-atomic="true">
-                  <span>Sample {String(index + 1).padStart(2, "0")} / 05</span>
-                  <strong>{piece.name}</strong>
-                </div>
-                <div className="rack-arrows">
-                  {[-1, 1].map((dir) => (
-                    <button
-                      key={dir}
-                      type="button"
-                      aria-label={dir === 1 ? "Next item" : "Previous item"}
-                      onClick={() => move(dir)}
+              <div className="rack-arrows">
+                {[-1, 1].map((dir) => (
+                  <button
+                    key={dir}
+                    type="button"
+                    aria-label={dir === 1 ? "Next item" : "Previous item"}
+                    onClick={() => move(dir)}
+                  >
+                    <svg
+                      width="21"
+                      height="21"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      fill="none"
+                      strokeWidth="1.5"
+                      aria-hidden="true"
                     >
-                      <svg
-                        width="21"
-                        height="21"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        fill="none"
-                        strokeWidth="1.5"
-                        aria-hidden="true"
-                      >
-                        <path d="M3 12h18m-7-7 7 7-7 7" />
-                      </svg>
-                    </button>
-                  ))}
-                </div>
+                      <path d="M3 12h18m-7-7 7 7-7 7" />
+                    </svg>
+                  </button>
+                ))}
               </div>
             </div>
           </section>

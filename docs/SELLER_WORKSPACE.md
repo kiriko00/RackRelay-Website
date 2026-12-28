@@ -1,6 +1,6 @@
 # Rackrelay seller workspace
 
-The homepage lets you try five sample items. Scroll the rack on desktop, swipe a photo or use the arrow buttons. The tag switches marketplaces. Each price you edit stays with that item and marketplace until you reload. The examples never enter your inventory.
+The homepage lets you try four sample items, starting with a suede shoulder bag. Scroll the rack on desktop, swipe a photo or use the arrow buttons. The tag switches marketplaces. Each price you edit stays with that item and marketplace until you reload. The examples never enter your inventory.
 
 The browser editor lives at `/local`. Older bookmarks such as `/#new` and `/#inventory` still open it. It uses a separate IndexedDB database named `rackrelay-seller`.
 

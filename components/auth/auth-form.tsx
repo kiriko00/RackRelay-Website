@@ -67,7 +67,7 @@ export function AuthForm({
                 ? "Enter the eight-digit code from your latest Rackrelay confirmation email."
                 : registering
                   ? "Confirm your email to save your inventory and photos across devices."
-                  : "Welcome back to your inventory workspace."}
+                  : "Sign in to see your inventory."}
             </p>
             {confirmationError ? (
               <p role="alert" className="mt-4 text-sm text-red-700">
@@ -219,24 +219,13 @@ export function AuthForm({
       <aside className="auth-editorial">
         <div className="auth-photograph">
           <Image
-            src="/demo/denim-jacket.jpg"
-            alt="Denim jacket on a hanger"
+            src={registering ? "/demo/field.jpg" : "/demo/knit.jpg"}
+            alt=""
             fill
             unoptimized
             loading="eager"
             sizes="50vw"
           />
-        </div>
-        <div className="auth-editorial-copy">
-          <p>{brand.name} / The inventory desk</p>
-          <h2>
-            A place for every item.
-            <br />A record of every listing.
-          </h2>
-          <p>
-            Keep your product details, photos and marketplace overrides
-            together. Access your inventory on any device.
-          </p>
         </div>
       </aside>
     </main>

@@ -1,4 +1,11 @@
-# Demo product photography
+# Rackrelay sample photos
+
+The homepage features four fictional items. I used generated images for the
+suede bag (`bag.jpg`), sweater (`knit.jpg`), denim jacket (`denim.jpg`) and
+field coat (`field.jpg`). The account pages and listing editor use the same
+images. These examples stay separate from sellers’ uploads.
+
+## Portfolio demo credits
 
 These are locally served sample photos for the fictional Rackrelay demo and
 public product previews. They illustrate sample categories. The photos do not verify the make, model, or authenticity of the fictional branded records.

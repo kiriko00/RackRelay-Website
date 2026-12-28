@@ -79,7 +79,7 @@ export default function Home() {
           }
         />
         <section className="home-questions" id="questions">
-          <h2>Before you list</h2>
+          <h2>Common questions</h2>
           <div>
             <details>
               <summary>Do I need an account?</summary>
@@ -88,8 +88,8 @@ export default function Home() {
                 <Link href="/local" prefetch={false}>
                   use Rackrelay in this browser
                 </Link>{" "}
-                without signing up. Those items stay in this browser on this
-                device. Download a backup before clearing your browser data.
+                without signing up. Only this browser can access those items.
+                Download a backup before clearing your browser data.
               </p>
             </details>
             {accounts && (
@@ -125,10 +125,6 @@ export default function Home() {
         </section>
       </main>
       <footer className="home-footer">
-        <div>
-          <h2>What’s on your rack?</h2>
-          {action}
-        </div>
         <div>
           <Brand />
           <nav aria-label="Footer">

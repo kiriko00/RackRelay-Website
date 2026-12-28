@@ -1,15 +1,15 @@
 # Rackrelay
 
-I built Rackrelay to solve a problem that comes up when you list the same item on multiple marketplaces. If a jacket sells on eBay, you still have to remember where else you listed it and take those listings down.
+If a bag sells on Depop, was it also listed on eBay? I built Rackrelay to keep each item’s photos, prices and listing links together so you can see what to take down after a sale.
 
 [Open Rackrelay](https://crosslisting-website-snowy.vercel.app) · [Create an account](https://crosslisting-website-snowy.vercel.app/sign-up) · [Use it without an account](https://crosslisting-website-snowy.vercel.app/local)
 
-[![The Rackrelay homepage showing a denim jacket with an $86 eBay price tag](docs/screenshots/rackrelay.jpg)](https://crosslisting-website-snowy.vercel.app)
+[![The Rackrelay homepage showing a suede shoulder bag with a $115 eBay price tag](docs/screenshots/rackrelay.jpg)](https://crosslisting-website-snowy.vercel.app)
 
 ## How it works
 
 1. Add an item with its photos, measurements, condition and asking price.
-2. Choose where you want to list it. You can ask $86 on eBay and $95 on Depop without changing the original price.
+2. Choose where you want to list it. You can ask $115 on eBay and $124 on Depop without changing the original price.
 3. Copy the details and download the photos. Once you post the listing on the marketplace, save the link in Rackrelay.
 4. When the item sells, record the sale. Rackrelay shows you which listings are still up so you can take them down and confirm each removal.
 
@@ -43,4 +43,4 @@ npm test
 npm run build
 ```
 
-The [seller workspace guide](docs/SELLER_WORKSPACE.md) covers data transfers and the two-account tests. The [listing guide](docs/MARKETPLACE_ASSISTED_LISTING.md) explains seller templates and eligibility. [Photo credits](public/demo/README.md)
+The [seller workspace guide](docs/SELLER_WORKSPACE.md) covers data transfers and the two-account tests. The [listing guide](docs/MARKETPLACE_ASSISTED_LISTING.md) explains seller templates and eligibility. [Sample photos](public/demo/README.md)

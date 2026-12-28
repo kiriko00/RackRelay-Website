@@ -1,6 +1,6 @@
 # Rackrelay Design System
 
-> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status. The workspace uses deep green, white and sage. The public homepage pairs a full-width product photo with Instrument Serif headlines, DM Sans controls and a citrus price tag that switches marketplaces. Keep the controls available on touch and keyboard. Reduced motion turns off the pinned scroll and photo movement.
+> Current release — [Seller workspace](SELLER_WORKSPACE.md) supersedes the historical rollout below. The public homepage links to the browser editor at `/local` and private accounts. See the seller workspace guide for registration, privacy requests and deployment status.
 
 ## Design direction
 
@@ -11,13 +11,12 @@ workspace stays compact, with a dark persistent navigation rail, ruled data
 regions, table-based inventory and an editor sheet. See `VISUAL_REDESIGN.md` for
 Taste Skill use, reasoning, screenshot review and verification limits.
 
-Instrument Serif is reserved for the brand wordmark and public/editorial headings.
-DM Sans handles every workspace heading, label, form and data table. Avoid a
-marketing headline scale inside the working application. No stock photograph is
-passed off as a real seller's product: public previews and demo records are
-explicitly fictional.
+Use the striped R and Rackrelay wordmark together in navigation. The favicon
+uses the R alone. Archivo is hosted locally. Use its condensed widths for large
+public headings and regular widths for forms, navigation and tables. Keep the
+public samples clearly separate from sellers’ inventory.
 
-Crosslisting should feel like a dependable professional operations tool. The
+Rackrelay should feel like a dependable professional operations tool. The
 interface is restrained, practical, and information-dense without becoming
 crowded. Visual choices should help a reseller scan inventory, compare
 marketplace states, and resolve problems quickly.
@@ -63,12 +62,11 @@ Use a neutral foundation with a small, purposeful semantic palette.
 ### Semantic roles
 
 - **Accent/action:** one consistent, accessible brand or action color.
-  Current tokens: brand `#913e29`, hover `#72301f`, brand subtle `#f7e9df`,
-  foreground `#2c2925`, muted `#6e655d`, application `#f5f2ec`, surface
-  `#fffdfa`, subtle surface `#eeebe4`, decorative border `#d9d2c8`, and control
-  border `#918274`. Control borders are stronger than decorative table rules.
-  The navigation rail
-  uses `#292a26` with text `#f3efe7` and muted text `#c0bcb4`.
+  Use `#861f24` for primary actions, `#61181c` on hover and `#f6e8e4` for
+  selected controls. Text uses `#211e1c` and `#615d59` on a `#f8f7f4` canvas,
+  with `#ffffff` and `#f2f0eb` surfaces. Use `#e2ded8` for separators and
+  `#aba59d` for control borders. The navigation rail uses `#2a2020` with
+  `#fffaf3` text and `#d6c6bf` secondary text.
 - **Success/live:** green.
 - **Warning/attention:** amber.
 - **Danger/error:** red.
@@ -83,11 +81,9 @@ thing.
 
 - Use the shared application sans-serif font for UI text and a monospaced font
   only for SKUs, identifiers, or technical values where alignment helps.
-- Use DM Sans for workspace UI. Native monospace may identify SKUs. Use
+- Use Archivo for workspace UI. Native monospace may identify SKUs. Use
   14–16px for form labels and task-critical copy, 12–13px for dense table rows,
   and 11–12px only for secondary metadata. Workspace titles remain 24–26px.
-  Instrument Serif gives the public site its editorial scale and the wordmark
-  its identity; do not spread serif display typography across operational pages.
 - Prefer medium or semibold weight for hierarchy rather than extreme size.
 - Body copy should have comfortable line height. Dense table content can use a
   tighter but still readable line height.
@@ -272,8 +268,8 @@ Before considering a screen complete, verify that:
 
 ## Shared implementation
 
-`app/globals.css` owns workspace tokens and reusable controls; `app/editorial.css`
-owns public composition using the same palette and type variables. `Brand`,
+`app/globals.css` owns workspace tokens and reusable controls. `app/home.css`
+styles the homepage and `app/desk.css` styles the browser editor. `Brand`,
 `WorkspaceFrame`, `WorkspaceHeader`, `SidebarNavigation`, `PageHeader`,
 `DashboardStats`, `InventoryList`, `ItemPhoto`, `StatusBadge`, shared `Field` and
 `StepNavigation` establish the system. Marketplace logos remain identifying
@@ -283,11 +279,16 @@ item/selection labels.
 
 ## Rackrelay release identity
 
-The public site pairs a custom Rackrelay wordmark in Instrument Serif with DM Sans for form controls and body text. Warm cream and charcoal support a single burnt-sienna action color. The homepage leads into a usable listing worksheet with a category reference photograph and gives preparation results inline. The compact workspace retains its shared tables, navigation, and status vocabulary.
-
-Use `brand.name` for new product-facing labels. Historical infrastructure IDs, storage keys, and callback paths retain their existing names.
-
+Use `brand.name` for new product-facing labels. Historical infrastructure IDs,
+storage keys and callback paths retain their existing names.
 
 ### Public product presentation
 
-The homepage uses a single dark, photo-led composition. The featured jacket is a category reference. Its fictional item record stays beside the photograph on desktop and follows it in document order on phones. Preparing listings reveals destinations and their editable prices and descriptions within the same composition. Motion is short, user-triggered, and disabled for reduced-motion preferences.
+The homepage opens with a suede shoulder bag. The price tag points to the bag
+and switches marketplaces. On phones, keep the copy above the photo and the
+item controls below it. Support touch, keyboard and pointer input. Reduced
+motion turns off the pinned section and photo movement.
+
+The price example below the photos follows the selected item. Keep edits
+separate for each item and marketplace, and discard them on reload. Sellers
+can try the example without signing in or changing their inventory.

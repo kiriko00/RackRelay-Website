@@ -5,16 +5,9 @@ import { brand } from "@/lib/brand";
 import "./globals.css";
 
 const interfaceFont = localFont({
-  src: "./fonts/dm-sans.woff2",
+  src: "./fonts/archivo.woff2",
   variable: "--font-interface",
-  weight: "100 1000",
-  display: "swap",
-});
-
-const editorialFont = localFont({
-  src: "./fonts/instrument-serif.woff2",
-  variable: "--font-editorial",
-  weight: "400",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -25,12 +18,19 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f6f7f5" };
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#faf6ed",
+};
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
   return (
-    <html lang="en" data-type="software" className={`${interfaceFont.variable} ${editorialFont.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      data-type="software"
+      className={`${interfaceFont.variable} h-full antialiased`}
+    >
       <body className="min-h-full bg-app text-foreground">{children}</body>
     </html>
   );

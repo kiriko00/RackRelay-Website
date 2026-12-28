@@ -123,13 +123,13 @@ export function Editor({
   return (
     <>
       <div className="rr-banner" data-enter="">
-        <Image src="/resale.webp" alt="" fill unoptimized priority />
+        <Image src="/demo/field.jpg" alt="" fill unoptimized preload />
         <div>
           <h1>{item.id ? "Edit item" : "Create a listing"}</h1>
           <p>
             {item.id
               ? "Changes here won’t update published listings."
-              : "Add your item once, then tailor it for each marketplace."}
+              : "Start with the details you’ll use on every listing."}
           </p>
         </div>
       </div>

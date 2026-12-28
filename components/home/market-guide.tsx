@@ -51,14 +51,10 @@ export function MarketGuide({
   return (
     <section className="home-process" id="workflow" aria-label="How it works">
       <div className="home-process-head">
-        <h2>
-          Same item.
-          <br />
-          <em>Different prices.</em>
-        </h2>
+        <h2>Set a price for each marketplace</h2>
         <p>
-          Choose a marketplace and change the price. Switch back and you’ll see
-          what you entered. Your original price stays the same.
+          Try changing the price below, then choose another marketplace. Each
+          listing keeps its own price. You’ll still post it yourself.
         </p>
       </div>
       <div className="home-markets" id="markets">
@@ -117,7 +113,7 @@ export function MarketGuide({
           </label>
           <p>{guides[selected]}</p>
           <Link href="/local#new" prefetch={false}>
-            Prepare your own listing <span aria-hidden="true">↗</span>
+            Create a listing <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </div>

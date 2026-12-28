@@ -1,13 +1,13 @@
 .rr {
-  --line: #e0e5e2;
-  --tint: #edf5ef;
-  --muted: #606c66;
-  color: #19241f;
+  --line: var(--border);
+  --tint: var(--brand-subtle);
+  --muted: var(--muted-foreground);
+  color: var(--foreground);
   min-height: 100svh;
   font-size: 14px;
   line-height: 1.5;
   font-weight: 450;
-  background: #f6f7f5;
+  background: var(--app);
 }
 .rr-width {
   width: min(1160px, 91%);
@@ -48,7 +48,7 @@
 .rr-account a {
   padding: 0 15px;
   min-height: 42px;
-  color: #4d5953;
+  color: #514b47;
   letter-spacing: -0.2px;
   font-weight: 560;
   gap: 8px;
@@ -58,13 +58,13 @@
 .rr nav a:hover,
 .rr-account a:hover,
 .rr-tab:hover {
-  background: #f4f6f4;
+  background: var(--surface-subtle);
 }
 .rr nav a[aria-current],
 .rr-account a[aria-current],
 .rr-tab[aria-current] {
-  background: #e7f2eb;
-  color: #105842;
+  background: var(--brand-subtle);
+  color: var(--brand);
   font-weight: 650;
 }
 .rr nav svg,
@@ -94,7 +94,7 @@
 .rr .rr-account a.rr-secondary {
   min-height: 38px;
   padding: 0 16px;
-  color: #1a362c;
+  color: #362928;
 }
 .rr main {
   padding-top: 30px;
@@ -107,7 +107,7 @@
   overflow: hidden;
   position: relative;
   min-height: clamp(172px, 15.8vw, 216px);
-  background: #d5dcc6;
+  background: #f0d5b4;
   display: flex;
   align-items: center;
   padding: 24px 4%;
@@ -116,11 +116,11 @@
 .rr-banner img {
   z-index: -1;
   object-fit: cover;
-  object-position: 52% 50%;
+  object-position: 52% 49%;
 }
 .rr-banner > div {
   max-width: 36%;
-  color: #152f24;
+  color: #2c1c18;
 }
 .rr h1 {
   font-weight: 640;
@@ -130,11 +130,8 @@
   overflow-wrap: anywhere;
 }
 .rr .rr-banner h1 {
-  font:
-    400 clamp(44px, 4.65vw, 66px)/1 var(--font-editorial),
-    Georgia,
-    serif;
-  letter-spacing: -0.032em;
+  font: 690 clamp(34px, 3.5vw, 48px)/1 var(--font-interface), Arial, sans-serif;
+  letter-spacing: -.055em;
 }
 .rr-banner p {
   font-size: 16px;
@@ -142,7 +139,7 @@
   max-width: 26ch;
   line-height: 1.48;
   margin-top: 14px;
-  color: #334739;
+  color: #402e26;
 }
 .rr .rr-split {
   display: grid;
@@ -227,23 +224,23 @@
 }
 .rr-primary {
   color: white;
-  background: #0e6049;
+  background: var(--brand);
 }
 .rr-primary:hover {
-  background: #0a4d3a;
+  background: var(--brand-hover);
 }
 .rr .rr-secondary {
   background: white;
-  color: #213c32;
+  color: #382927;
   border: 1px solid #cdd6d0;
 }
 .rr .rr-secondary:hover {
-  background: #f4f7f4;
+  background: var(--surface-subtle);
 }
 .rr .rr-link {
   padding: 0;
   min-height: 30px;
-  color: #106249;
+  color: var(--brand);
   font-size: 13.5px;
   width: fit-content;
   gap: 6px;
@@ -292,7 +289,7 @@
   min-width: 0;
   max-width: 100%;
   width: 100%;
-  color: #16241e;
+  color: var(--foreground);
   font-size: 14px;
   border: 1px solid #cfd7d2;
   border-radius: 9px;
@@ -338,9 +335,9 @@
   gap: 20px;
 }
 .rr-drop {
-  border: 1.5px dashed #a1b9ad;
+  border: 1.5px dashed var(--control-border);
   border-radius: 11px;
-  background: #f8faf8;
+  background: #fdfbf7;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -361,7 +358,7 @@
 }
 .rr-drop:hover,
 .rr-drop[data-over="true"] {
-  background: #edf6ef;
+  background: var(--brand-subtle);
   border-color: var(--brand);
 }
 .rr-drop-icon {
@@ -371,7 +368,7 @@
   height: 42px;
   border-radius: 50%;
   color: var(--brand);
-  background: #e5f1ea;
+  background: var(--brand-subtle);
   margin-bottom: 6px;
 }
 .rr .rr-options {
@@ -600,7 +597,7 @@
   text-align: left;
   padding: 14px 18px;
   border-radius: 10px;
-  background: #132e26;
+  background: var(--sidebar);
   color: white;
   box-shadow: 0 4px 25px #0002;
 }
