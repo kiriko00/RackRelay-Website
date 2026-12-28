@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { channels, type Channel } from "@/lib/desk/item";
 import { marketplaceIdentity } from "@/lib/marketplaces";
 
@@ -19,34 +20,107 @@ const guides: Record<Channel, string> = {
     "Copy your price and description, add the photos, then choose a pickup location and delivery options on Marketplace.",
 };
 
-export function MarketGuide() {
-  const [selected, select] = useState<Channel>("ebay");
+export function marketName(channel: Channel) {
+  return marketplaceIdentity[
+    channel === "facebook_marketplace" ? "facebook" : channel
+  ].name;
+}
+
+type GuideProps = {
+  item: {
+    photo: string;
+    title: string;
+    name: string;
+    detail: string;
+    price: number;
+  };
+  selected: Channel;
+  select: (channel: Channel) => void;
+  price: string;
+  update: (value: string) => void;
+};
+
+export function MarketGuide({
+  item,
+  selected,
+  select,
+  price,
+  update,
+}: GuideProps) {
+  const name = marketName(selected);
   return (
-    <section
-      className="home-wrap home-markets"
-      id="markets"
-      aria-label="Marketplace guides"
-    >
-      <div role="group" aria-label="Choose a marketplace to see how to list">
-        {channels.map((channel) => (
-          <button
-            key={channel}
-            type="button"
-            aria-pressed={selected === channel}
-            aria-controls="market-guide"
-            onClick={() => select(channel)}
-          >
-            {
-              marketplaceIdentity[
-                channel === "facebook_marketplace" ? "facebook" : channel
-              ].name
-            }
-          </button>
-        ))}
+    <section className="home-process" id="workflow" aria-label="How it works">
+      <div className="home-process-head">
+        <h2>
+          Same item.
+          <br />
+          <em>Different prices.</em>
+        </h2>
+        <p>
+          Choose a marketplace and change the price. Switch back and you’ll see
+          what you entered. Your original price stays the same.
+        </p>
       </div>
-      <p id="market-guide" aria-live="polite" aria-atomic="true">
-        {guides[selected]}
-      </p>
+      <div className="home-markets" id="markets">
+        <div
+          className="home-selector"
+          role="group"
+          aria-label="Choose a marketplace"
+        >
+          {channels.map((channel) => (
+            <button
+              key={channel}
+              type="button"
+              aria-pressed={selected === channel}
+              aria-controls="market-guide"
+              onClick={() => select(channel)}
+            >
+              {marketName(channel)}
+            </button>
+          ))}
+        </div>
+        <div className="home-example">
+          <Image
+            src={"/demo/" + item.photo + ".jpg"}
+            width={540}
+            height={630}
+            alt={item.name}
+            unoptimized
+          />
+          <div>
+            <span className="rack-label">Sample inventory</span>
+            <h3>{item.name}</h3>
+            <p>{item.detail}</p>
+            <p>
+              Original price <b>${item.price}</b>
+            </p>
+          </div>
+        </div>
+        <div id="market-guide">
+          <div aria-live="polite">
+            <span className="rack-label">{name} listing</span>
+            <h3>{selected === "ebay" ? item.name : item.title}</h3>
+          </div>
+          <label>
+            {name} price (USD)
+            <span>
+              $
+              <input
+                aria-label={name + " price in dollars"}
+                value={price}
+                inputMode="numeric"
+                onChange={(e) => {
+                  if (/^\d{0,5}$/.test(e.target.value)) update(e.target.value);
+                }}
+              />
+            </span>
+          </label>
+          <p>{guides[selected]}</p>
+          <Link href="/local#new" prefetch={false}>
+            Prepare your own listing <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 export const brand = {
   name: "Rackrelay",
-  description: "Manage fashion resale inventory, prepare marketplace listings, and track sales and removals in one workspace.",
+  description:
+    "Keep your resale inventory in one place, prepare listings for seven marketplaces, and see what to take down after a sale.",
   portfolioUrl: "https://crosslisting-website-snowy.vercel.app",
 } as const;
